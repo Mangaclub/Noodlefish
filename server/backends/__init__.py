@@ -62,6 +62,7 @@ def create_backend(kind: str, args: Any) -> SttBackend:
             api_key=getattr(args, "nemotron_api_key", None) or None,
             timeout=getattr(args, "nemotron_timeout", 120.0),
             partials=getattr(args, "nemotron_partials", False),
+            speakers=getattr(args, "nemotron_speakers", False),
         )
 
     raise ValueError(

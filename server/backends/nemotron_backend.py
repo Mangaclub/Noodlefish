@@ -46,6 +46,12 @@ DEFAULT_INSTRUCTION = (
     "Keep the same language as spoken and do not translate."
 )
 
+# Wird angehaengt, wenn Sprecherkennung gewuenscht ist (--nemotron-speakers).
+SPEAKER_TAG_INSTRUCTION = (
+    " Put a speaker tag like <spk:0> <spk:1> <spk:2> <spk:3> in front of each utterance "
+    "at every speaker change."
+)
+
 
 def wav_bytes(pcm: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
     """Packt PCM16-Mono in einen RIFF/WAVE-Container."""
@@ -85,6 +91,7 @@ def _multipart(fields: Dict[str, str], file_name: str, file_bytes: bytes) -> Tup
 
 class NemotronBackend(SttBackend):
     name = "nemotron"
+    speaker_tags = True
 
     def __init__(
         self,
@@ -95,6 +102,7 @@ class NemotronBackend(SttBackend):
         api_key: Optional[str] = None,
         timeout: float = 120.0,
         partials: bool = False,
+        speakers: bool = False,
     ) -> None:
         self.base_url = (base_url or "http://127.0.0.1:8080").rstrip("/")
         self.model_name = model or "salm"
@@ -103,6 +111,9 @@ class NemotronBackend(SttBackend):
         self.timeout = max(5.0, float(timeout))
         self.partials = bool(partials)
         self._instruction = (instruction or DEFAULT_INSTRUCTION).strip()
+        self.speakers = bool(speakers)
+        if self.speakers and "spk" not in self._instruction.lower():
+            self._instruction = self._instruction + SPEAKER_TAG_INSTRUCTION
 
         if self.mode == "transcriptions" and instruction:
             LOG.warning(

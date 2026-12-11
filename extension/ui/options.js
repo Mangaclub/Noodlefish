@@ -28,10 +28,13 @@ const FALLBACK = {
   sttHistory: 5,
   sttAutoHideSec: 20,
   sttLayout: 'window',
-  sttWindow: null
+  sttWindow: null,
+  sttSpeakerColors: ['#3ea6ff', '#ff7b72', '#7ee787', '#ffb757', '#c792ea', '#4dd0e1']
 };
 
 let current = Object.assign({}, FALLBACK);
+
+const DEFAULT_SPEAKER_COLORS = ['#3ea6ff', '#ff7b72', '#7ee787', '#ffb757', '#c792ea', '#4dd0e1'];
 
 const $ = (id) => document.getElementById(id);
 const t = (key, subs) => YTLTI18n.t(key, subs);
@@ -137,7 +140,29 @@ function fillForm(settings) {
   $('sttHistory').value = String(Number(current.sttHistory) || 5);
   $('sttAutoHideSec').value = Number.isFinite(Number(current.sttAutoHideSec)) ? Number(current.sttAutoHideSec) : 20;
   $('sttLayout').value = current.sttLayout === 'banner' ? 'banner' : 'window';
+  fillSpeakerColors(current.sttSpeakerColors);
   syncLayoutFields();
+}
+
+/** Farbeingaben der Sprecher (1..6) setzen bzw. auslesen. */
+function speakerColorInputs() {
+  return Array.from(document.querySelectorAll('#speakerColors input[type="color"]'));
+}
+
+function normalizeColor(value, fallback) {
+  const text = String(value == null ? '' : value).trim().toLowerCase();
+  return /^#[0-9a-f]{6}$/.test(text) ? text : fallback;
+}
+
+function fillSpeakerColors(colors) {
+  const list = Array.isArray(colors) ? colors : DEFAULT_SPEAKER_COLORS;
+  speakerColorInputs().forEach((input, index) => {
+    input.value = normalizeColor(list[index], DEFAULT_SPEAKER_COLORS[index]);
+  });
+}
+
+function readSpeakerColors() {
+  return speakerColorInputs().map((input, index) => normalizeColor(input.value, DEFAULT_SPEAKER_COLORS[index]));
 }
 
 function syncLayoutFields() {
@@ -176,6 +201,7 @@ function readForm() {
   next.sttHistory = Math.max(1, Math.min(12, Number($('sttHistory').value) || 5));
   next.sttAutoHideSec = Math.max(0, Math.min(120, Number($('sttAutoHideSec').value) || 0));
   next.sttLayout = $('sttLayout').value === 'banner' ? 'banner' : 'window';
+  next.sttSpeakerColors = readSpeakerColors();
 
   return next;
 }
@@ -340,6 +366,11 @@ async function onResetWindow() {
   }
 }
 
+function onResetSpeakerColors() {
+  fillSpeakerColors(DEFAULT_SPEAKER_COLORS);
+  setStatus(t('status.colorsReset'), 'ok');
+}
+
 async function onUiLanguageChange() {
   const next = readForm();
   current = next;
@@ -381,6 +412,7 @@ async function init() {
 
   $('sttLayout').addEventListener('change', syncLayoutFields);
   $('resetWindow').addEventListener('click', onResetWindow);
+  $('resetSpeakerColors').addEventListener('click', onResetSpeakerColors);
 
   $('save').addEventListener('click', onSave);
   $('test').addEventListener('click', onTest);

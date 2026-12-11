@@ -32,6 +32,7 @@ lokalen Speech-to-Text-Server.
 | **Eingaben übersetzen** | Du tippst in deiner Sprache, drückst Enter – die Nachricht wird in die Stream-Sprache übersetzt und gesendet. |
 | **Live-Untertitel** | Das Stream-Audio wird lokal transkribiert und übersetzt – als **schwebendes Fenster** (frei verschiebbar und skalierbar) oder als Banner über dem Player, auch im Vollbild. Drei STT-Engines zur Wahl: faster-whisper, Qwen3-ASR (mit echtem Streaming) und Nemotron 3.5 Transcribe. |
 | **Untertitel-Verlauf** | Die letzten Sätze bleiben stehen und werden nach oben hin blasser – mitlesen statt hinterherhecheln. |
+| **Sprecherfarben** | Liefert das Spracherkennungsmodell Sprecher-Tags (z. B. Nemotron 3.5 Transcribe), bekommt jeder Sprecher einen farbigen Balken, ein Kürzel (1–6) und eine eigene Farbe – einstellbar in den Einstellungen. |
 | **Schnellzugriff** | Zwei kleine Pill-Schalter in der Chat-Kopfzeile (Fallback: direkt über dem Eingabefeld): Chat- und Senden-Übersetzung mit einem Klick an/aus – sie verdecken das Eingabefeld nicht. |
 | **Lokal by design** | Kein Cloud-Dienst, keine Telemetrie, keine Datenweitergabe. Alle Anfragen gehen an `127.0.0.1` bzw. deinen eigenen Server. |
 | **Mehrsprachige Oberfläche** | Popup, Einstellungen und Hinweise im Chat gibt es auf Deutsch, Englisch, Spanisch, Französisch, Portugiesisch (BR), Russisch, Japanisch, Koreanisch und Chinesisch – umschaltbar in den Einstellungen, Standard ist die Browsersprache. |
@@ -433,6 +434,18 @@ Weitere Flags: `--nemotron-mode transcriptions` nutzt `POST /v1/audio/transcript
 (multipart WAV) statt Chat-Completions, `--nemotron-api-key` setzt einen Bearer-Token,
 `--nemotron-timeout` das HTTP-Zeitlimit.
 
+**Sprecherkennung (Sprecherfarben):** mit `--nemotron-speakers` hängt der Server die Tag-Instruktion
+automatisch an (falls du keine eigene `--nemotron-instruction` gesetzt hast), entfernt die Tags aus dem
+Untertiteltext und liefert die Nummer als Feld `speaker` (1-basiert, `<spk:0>` → Sprecher 1):
+
+```powershell
+python stt_server.py --backend nemotron --nemotron-speakers --nemotron-url http://127.0.0.1:8080
+```
+
+Im Untertitel bekommt jede Sprecherzeile dann links einen farbigen Balken und ein Kürzel (`1`…`6`);
+die Farben stellst du in den Einstellungen unter **Sprecherfarben** ein (Zurücksetzen-Knopf inklusive).
+Der Server meldet die Fähigkeit in `/health` und im `ready`-Ereignis als `"speakerTags": true`.
+
 ### 3.4 Hardware: NVIDIA (CUDA), AMD (ROCm) und CPU
 
 `start.cmd` bzw. `start-all.ps1` fragen PyTorch in der jeweiligen Umgebung, ob eine GPU nutzbar ist
@@ -581,7 +594,7 @@ node --test tests\*.test.mjs                     # Erweiterung: Brücke, Verlauf
 | Client → Server | `POST /session/{id}/flush` – laufendes Segment abschließen |
 | Client → Server | `GET /session/{id}/events?since=N&wait=10` – Long-Poll → `{"events":[…],"next":M}` |
 | Client → Server | `DELETE /session/{id}` – beendet die Session (läuft sonst nach 90 s ohne Audio ab) |
-| Server → Client | Ereignisse wie bisher: `{"type":"partial","text":"…","lang":"ja"}`, `{"type":"final","text":"…","lang":"ja","duration":2.4}`, `{"type":"error","message":"…"}` |
+| Server → Client | Ereignisse wie bisher: `{"type":"partial","text":"…","lang":"ja"}`, `{"type":"final","text":"…","lang":"ja","duration":2.4}`, `{"type":"error","message":"…"}`. Bei erkannter Sprecherkennung zusätzlich `"speaker": 2` (1-basiert) |
 
 Der WebSocket-Pfad `ws://127.0.0.1:8765/stream` bleibt für eigene Testclients bestehen (gleiche
 JSON-Nachrichten wie zuvor), wird von der Erweiterung aber nicht mehr genutzt.

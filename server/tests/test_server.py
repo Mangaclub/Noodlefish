@@ -201,6 +201,39 @@ class SegmentPipelineTest(unittest.TestCase):
             asyncio.run(run())
 
 
+class SpeakerBackend(SegmentBackend):
+    """Attrappe, die Sprecher-Tags wie Nemotron liefert."""
+
+    name = "speaker-fake"
+
+    def transcribe(self, pcm: np.ndarray, language: Optional[str], final: bool) -> SegmentResult:
+        self.calls.append((pcm.size, language, final))
+        text = "<spk:1> final text" if final else "<spk:1> partial text"
+        return SegmentResult(text=text, language=language or "auto")
+
+
+class SpeakerPipelineTest(unittest.TestCase):
+    def test_speaker_tag_is_split_into_field(self) -> None:
+        import websockets
+
+        backend = SpeakerBackend()
+        with ServerHarness(backend) as harness:
+            self.assertIn("speakerTags", harness.health())
+
+            async def run() -> None:
+                async with websockets.connect(harness.ws_url) as ws:
+                    await asyncio.wait_for(ws.recv(), timeout=5)
+                    events = await speak(ws, 0.3, 1.2, 0.8)
+                    final = [event for event in events if event["type"] == "final"][-1]
+                    self.assertEqual(final["speaker"], 2, "<spk:1> ist 0-basiert -> Sprecher 2")
+                    self.assertEqual(final["text"], "final text", "Tag verschwindet aus dem Untertitel")
+
+                    partials = [event for event in events if event["type"] == "partial"]
+                    self.assertTrue(partials, "Zwischenergebnisse vorhanden")
+                    self.assertEqual(partials[0]["speaker"], 2)
+
+            asyncio.run(run())
+
 class StreamingPipelineTest(unittest.TestCase):
     def test_stream_session_supplies_partials_and_final(self) -> None:
         import websockets

@@ -94,3 +94,39 @@ test('reset leert den Verlauf', () => {
   assert.equal(history.rows.length, 0);
   assert.equal(history.open(), null);
 });
+
+test('Sprecher bleibt beim Übergang von Teil zu Final erhalten', () => {
+  const history = loadHistory(5);
+
+  const id = history.upsert('Hallo', true, 2);
+  assert.equal(history.rows[0].speaker, 2, 'Teiltext setzt den Sprecher');
+
+  history.upsert('Hallo zusammen', false, 2);
+  assert.equal(history.find(id).speaker, 2, 'Final behält den Sprecher');
+  assert.equal(history.find(id).final, true);
+});
+
+test('Sprecher eines neuen Segments startet eine neue Zeile mit eigener Kennung', () => {
+  const history = loadHistory(5);
+
+  history.upsert('Erster Satz', false, 1);
+  const second = history.upsert('Zweiter Satz', false, 3);
+
+  assert.equal(history.rows.length, 2);
+  assert.equal(history.rows[0].speaker, 1);
+  assert.equal(history.find(second).speaker, 3);
+});
+
+test('Unsinnige Sprecherangaben werden ignoriert', () => {
+  const history = loadHistory(5);
+
+  history.upsert('Text', false, 'zwei');
+  history.upsert('Text 2', false, -1);
+  assert.equal(history.rows[0].speaker, null);
+  assert.equal(history.rows[1].speaker, null);
+
+  // Teiltext ohne Sprecher überschreibt einen vorhandenen Sprecher nicht.
+  history.upsert('Text 3', true, 4);
+  history.upsert('Text 3 weiter', true);
+  assert.equal(history.rows[2].speaker, 4);
+});

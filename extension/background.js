@@ -31,7 +31,8 @@ const DEFAULT_SETTINGS = {
   sttHistory: 5,
   sttAutoHideSec: 20,
   sttLayout: 'window',
-  sttWindow: null          // 'bottom' | 'top'
+  sttWindow: null,          // 'bottom' | 'top'
+  sttSpeakerColors: ['#3ea6ff', '#ff7b72', '#7ee787', '#ffb757', '#c792ea', '#4dd0e1']
 };
 
 /* ------------------------------------------------------------------ */
@@ -759,7 +760,8 @@ async function pollEvents(session) {
           type: 'ytlt:stt',
           kind: event.type,
           text: typeof event.text === 'string' ? event.text : '',
-          lang: event.lang || null
+          lang: event.lang || null,
+          speaker: Number.isFinite(Number(event.speaker)) ? Number(event.speaker) : null
         });
       } else if (event.type === 'error') {
         notifyTab(session, {

@@ -30,6 +30,7 @@
     sttAutoHideSec: 20,
     sttLayout: 'window',
     sttWindow: null,
+    sttSpeakerColors: ['#3ea6ff', '#ff7b72', '#7ee787', '#ffb757', '#c792ea', '#4dd0e1'],
     uiLanguage: 'auto'
   };
 
@@ -857,7 +858,8 @@
   function renderHistory() {
     if (!settings || !overlay.list) return;
     YTLTSubtitleView.renderRows(document, overlay.list, history.rows, {
-      showOriginal: !!settings.sttShowOriginal
+      showOriginal: !!settings.sttShowOriginal,
+      speakerColors: Array.isArray(settings.sttSpeakerColors) ? settings.sttSpeakerColors : []
     });
   }
 
@@ -901,7 +903,7 @@
     if (!text || isHallucination(text)) return;
 
     const isPartial = segment.kind === 'partial';
-    const rowId = history.upsert(text, isPartial);
+    const rowId = history.upsert(text, isPartial, segment.speaker);
     touchOverlay();
     renderHistory();
 

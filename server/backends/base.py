@@ -67,6 +67,9 @@ class SttBackend(ABC):
     #: Partielle Zwischenergebnisse sind teuer/fragwürdig (z. B. sehr große Modelle).
     partials: bool = True
 
+    #: Das Modell kann Sprecher kennzeichnen (Tags wie ``<spk:0>``), wenn man es anweist.
+    speaker_tags: bool = False
+
     @property
     def supports_stream(self) -> bool:
         return False
@@ -91,4 +94,5 @@ class SttBackend(ABC):
             "model": self.model_name,
             "streaming": self.supports_stream,
             "partials": self.partials,
+            "speakerTags": self.speaker_tags,
         }

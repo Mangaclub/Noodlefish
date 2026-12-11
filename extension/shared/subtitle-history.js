@@ -45,14 +45,27 @@
     /**
      * Teil- oder Endergebnis einpflegen. Ein Teiltext führt die offene Zeile weiter,
      * ein Endergebnis schließt sie ab; danach beginnt die nächste Zeile.
+     * @param {string} source Transkript
+     * @param {boolean} isPartial Zwischenergebnis?
+     * @param {number|null} [speaker] Sprecher (1-basiert) aus dem STT-Server
      * @returns {number} Zeilen-ID
      */
-    upsert(source, isPartial) {
+    upsert(source, isPartial, speaker) {
       const text = String(source == null ? '' : source);
+      const speakerId = Number.isFinite(Number(speaker)) && Number(speaker) > 0 ? Number(speaker) : null;
       let row = this.open();
       if (!row) {
-        row = { id: (this._seq += 1), source: '', translated: '', translatedFrom: '', final: false };
+        row = {
+          id: (this._seq += 1),
+          source: '',
+          translated: '',
+          translatedFrom: '',
+          final: false,
+          speaker: speakerId
+        };
         this._rows.push(row);
+      } else if (speakerId !== null) {
+        row.speaker = speakerId;
       }
       if (text) row.source = text;
       if (!isPartial) row.final = true;

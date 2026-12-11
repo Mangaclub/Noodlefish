@@ -14,7 +14,12 @@ function fakeElement(tag) {
     className: '',
     textContent: '',
     children: [],
-    style: {},
+    style: {
+      // wie CSSStyleDeclaration: setProperty schreibt die Eigenschaft
+      setProperty(name, value) {
+        this[name] = String(value);
+      }
+    },
     classes: [],
     classList: {
       add(name) {
@@ -34,6 +39,9 @@ function createDocument() {
       const element = fakeElement(tag);
       element.classList.owner = element;
       return element;
+    },
+    createTextNode(text) {
+      return { nodeType: 3, textContent: String(text) };
     }
   };
 }
@@ -114,4 +122,56 @@ test('Neuzeichnen ersetzt die alten Zeilen', () => {
   });
   assert.equal(list.children.length, 1);
   assert.equal(list.children[0].children[0].textContent, 'C');
+});
+
+test('Sprecher bekommt Farbe, Balken und Kürzel', () => {
+  const view = loadView();
+  const { doc, list } = listElement();
+
+  view.renderRows(
+    doc,
+    list,
+    [{ source: 'こんにちは', translated: 'Hallo', final: true, speaker: 2 }],
+    { showOriginal: false, speakerColors: ['#111111', '#22ff22'] }
+  );
+
+  const row = list.children[0];
+  assert.deepEqual(row.classes, ['ytlt-sub-has-speaker']);
+  assert.equal(row.style['--ytlt-speaker'], '#22ff22', 'Farbe von Sprecher 2 am Zeilenbalken');
+
+  const main = row.children[0];
+  const [badge, text] = main.children;
+  assert.equal(badge.className, 'ytlt-sub-spk');
+  assert.equal(badge.textContent, '2', 'Kürzel macht die Zuordnung auch ohne Farbwahrnehmung klar');
+  assert.equal(badge.style.color, '#22ff22');
+  assert.equal(text.textContent, 'Hallo');
+});
+
+test('Ohne Sprecher bleibt alles wie vorher', () => {
+  const view = loadView();
+  const { doc, list } = listElement();
+
+  view.renderRows(doc, list, [{ source: 'a', translated: 'A', final: true }], {
+    showOriginal: false,
+    speakerColors: ['#111111']
+  });
+
+  const row = list.children[0];
+  assert.deepEqual(row.classes, []);
+  assert.equal(row.children[0].textContent, 'A');
+});
+
+test('Sprecher ohne konfigurierte Farbe nutzt die Standardfarbe', () => {
+  const view = loadView();
+  const { doc, list } = listElement();
+
+  view.renderRows(doc, list, [{ source: 'x', translated: 'X', final: true, speaker: 5 }], {
+    showOriginal: false,
+    speakerColors: ['#111111', '#222222']
+  });
+
+  const row = list.children[0];
+  assert.deepEqual(row.classes, ['ytlt-sub-has-speaker']);
+  assert.equal(row.style['--ytlt-speaker'], undefined, 'kein eigener Wert -> CSS-Fallback greift');
+  assert.equal(row.children[0].children[0].textContent, '5');
 });

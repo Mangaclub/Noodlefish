@@ -1486,15 +1486,78 @@
 
   /* Schlüssel, die nach den Hauptblöcken dazugekommen sind. */
   var EXTRA = {
-    de: { 'app.title': 'YouTube Live-Chat Übersetzer', 'label.autoDetect': 'Automatisch erkennen' },
-    en: { 'app.title': 'YouTube Live Chat Translator', 'label.autoDetect': 'Detect automatically' },
-    es: { 'app.title': 'Traductor del chat en vivo de YouTube', 'label.autoDetect': 'Detectar automáticamente' },
-    fr: { 'app.title': 'Traducteur du chat en direct YouTube', 'label.autoDetect': 'Détection automatique' },
-    'pt-BR': { 'app.title': 'Tradutor do chat ao vivo do YouTube', 'label.autoDetect': 'Detectar automaticamente' },
-    ru: { 'app.title': 'Переводчик живого чата YouTube', 'label.autoDetect': 'Определять автоматически' },
-    ja: { 'app.title': 'YouTube ライブチャット翻訳', 'label.autoDetect': '自動判定' },
-    ko: { 'app.title': 'YouTube 실시간 채팅 번역기', 'label.autoDetect': '자동 감지' },
-    'zh-CN': { 'app.title': 'YouTube 直播聊天翻译', 'label.autoDetect': '自动识别' }
+    de: {
+      'app.title': 'YouTube Live-Chat Übersetzer',
+      'label.autoDetect': 'Automatisch erkennen',
+      'label.speakerColors': 'Sprecherfarben',
+      'hint.speakerColors': 'Nur Modelle, die Sprecher-Tags liefern (z. B. Nemotron 3.5 Transcribe). Farben gelten für Sprecher 1–6.',
+      'button.resetColors': 'Farben zurücksetzen',
+      'status.colorsReset': 'Sprecherfarben zurückgesetzt'
+    },
+    en: {
+      'app.title': 'YouTube Live Chat Translator',
+      'label.autoDetect': 'Detect automatically',
+      'label.speakerColors': 'Speaker colours',
+      'hint.speakerColors': 'Only models that emit speaker tags (e.g. Nemotron 3.5 Transcribe). Colours apply to speakers 1–6.',
+      'button.resetColors': 'Reset colours',
+      'status.colorsReset': 'Speaker colours reset'
+    },
+    es: {
+      'app.title': 'Traductor del chat en vivo de YouTube',
+      'label.autoDetect': 'Detectar automáticamente',
+      'label.speakerColors': 'Colores de hablantes',
+      'hint.speakerColors': 'Solo modelos que emiten etiquetas de hablante (p. ej. Nemotron 3.5 Transcribe). Los colores se aplican a los hablantes 1–6.',
+      'button.resetColors': 'Restablecer colores',
+      'status.colorsReset': 'Colores de hablantes restablecidos'
+    },
+    fr: {
+      'app.title': 'Traducteur du chat en direct YouTube',
+      'label.autoDetect': 'Détection automatique',
+      'label.speakerColors': 'Couleurs des intervenants',
+      'hint.speakerColors': 'Uniquement les modèles qui produisent des étiquettes d’intervenant (p. ex. Nemotron 3.5 Transcribe). Les couleurs s’appliquent aux intervenants 1–6.',
+      'button.resetColors': 'Réinitialiser les couleurs',
+      'status.colorsReset': 'Couleurs réinitialisées'
+    },
+    'pt-BR': {
+      'app.title': 'Tradutor do chat ao vivo do YouTube',
+      'label.autoDetect': 'Detectar automaticamente',
+      'label.speakerColors': 'Cores dos falantes',
+      'hint.speakerColors': 'Apenas modelos que emitem etiquetas de falante (ex.: Nemotron 3.5 Transcribe). As cores valem para os falantes 1–6.',
+      'button.resetColors': 'Restaurar cores',
+      'status.colorsReset': 'Cores dos falantes restauradas'
+    },
+    ru: {
+      'app.title': 'Переводчик живого чата YouTube',
+      'label.autoDetect': 'Определять автоматически',
+      'label.speakerColors': 'Цвета говорящих',
+      'hint.speakerColors': 'Только модели с метками говорящих (например, Nemotron 3.5 Transcribe). Цвета применяются к говорящим 1–6.',
+      'button.resetColors': 'Сбросить цвета',
+      'status.colorsReset': 'Цвета говорящих сброшены'
+    },
+    ja: {
+      'app.title': 'YouTube ライブチャット翻訳',
+      'label.autoDetect': '自動判定',
+      'label.speakerColors': '話者の色',
+      'hint.speakerColors': '話者タグを出力するモデルのみ対応（例: Nemotron 3.5 Transcribe）。色は話者 1〜6 に適用されます。',
+      'button.resetColors': '色をリセット',
+      'status.colorsReset': '話者の色をリセットしました'
+    },
+    ko: {
+      'app.title': 'YouTube 실시간 채팅 번역기',
+      'label.autoDetect': '자동 감지',
+      'label.speakerColors': '화자 색상',
+      'hint.speakerColors': '화자 태그를 출력하는 모델만 해당됩니다(예: Nemotron 3.5 Transcribe). 색상은 화자 1~6에 적용됩니다.',
+      'button.resetColors': '색상 초기화',
+      'status.colorsReset': '화자 색상을 초기화했습니다'
+    },
+    'zh-CN': {
+      'app.title': 'YouTube 直播聊天翻译',
+      'label.autoDetect': '自动识别',
+      'label.speakerColors': '说话人颜色',
+      'hint.speakerColors': '仅适用于输出说话人标签的模型（例如 Nemotron 3.5 Transcribe）。颜色对应说话人 1–6。',
+      'button.resetColors': '重置颜色',
+      'status.colorsReset': '说话人颜色已重置'
+    }
   };
 
   Object.keys(EXTRA).forEach(function (code) {

@@ -186,6 +186,25 @@ yt-live-chat-membership-item-renderer.ytlt-replace .ytlt-tr {
   font-weight: 500;
 }
 
+/* Sprecher: farbiger Balken links + kleines Kürzel (Farbe pro Sprecher einstellbar) */
+#ytlt-subs .ytlt-sub-row.ytlt-sub-has-speaker {
+  border-left: 3px solid var(--ytlt-speaker, #3ea6ff);
+  border-top-left-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+
+#ytlt-subs .ytlt-sub-spk {
+  display: inline-block;
+  margin-right: 0.4em;
+  padding: 0 0.3em;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ytlt-speaker, #3ea6ff);
+  font-size: 0.66em;
+  font-weight: 700;
+  vertical-align: 0.12em;
+}
+
 #ytlt-subs .ytlt-sub-status {
   margin-bottom: 6px;
   color: #ffffff;

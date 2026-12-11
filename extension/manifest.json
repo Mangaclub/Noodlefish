@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Live-Chat Übersetzer (lokal)",
   "short_name": "YTLT",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Übersetzt YouTube-Live-Chats und eigene Nachrichten vollständig lokal per LLM (Ollama / OpenAI-kompatibel) – inklusive optionaler Echtzeit-Untertitel aus dem Stream-Audio.",
   "browser_specific_settings": {
     "gecko": {

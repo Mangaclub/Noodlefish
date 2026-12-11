@@ -54,6 +54,7 @@ from backends import (
     create_backend,
     normalize_language,
 )
+from speaker_tags import split_speaker
 
 LOG = logging.getLogger("ytlt.stt")
 
@@ -321,15 +322,20 @@ class StreamPipeline:
         except Exception as exc:  # pragma: no cover
             LOG.warning("Streaming-Abschluss fehlgeschlagen: %s", exc)
             return
-        if final and not final.is_empty() and not is_hallucination(final.text):
-            await self.emit(
-                {
-                    "type": "final",
-                    "text": final.text,
-                    "lang": final.language or self.language,
-                    "duration": final.duration,
-                }
-            )
+        if not final or final.is_empty():
+            return
+        speaker, spoken = split_speaker(final.text)
+        if not spoken or is_hallucination(spoken):
+            return
+        payload = {
+            "type": "final",
+            "text": spoken,
+            "lang": final.language or self.language,
+            "duration": final.duration,
+        }
+        if speaker is not None:
+            payload["speaker"] = speaker
+        await self.emit(payload)
 
     async def _transcribe_loop(self) -> None:
         while not self.closed:
@@ -346,18 +352,22 @@ class StreamPipeline:
                 LOG.exception("Transkription fehlgeschlagen")
                 await self.emit({"type": "error", "message": str(exc)})
                 continue
-            if result.is_empty() or is_hallucination(result.text):
+            if result.is_empty():
                 continue
-            await self.emit(
-                {
-                    "type": kind,
-                    "text": result.text,
-                    "lang": result.language or self.language,
-                    "duration": result.duration
-                    if result.duration is not None
-                    else round(audio.size / SAMPLE_RATE, 2),
-                }
-            )
+            speaker, spoken = split_speaker(result.text)
+            if not spoken or is_hallucination(spoken):
+                continue
+            payload = {
+                "type": kind,
+                "text": spoken,
+                "lang": result.language or self.language,
+                "duration": result.duration
+                if result.duration is not None
+                else round(audio.size / SAMPLE_RATE, 2),
+            }
+            if speaker is not None:
+                payload["speaker"] = speaker
+            await self.emit(payload)
 
     async def feed(self, chunk: bytes) -> None:
         pcm = np.frombuffer(chunk, dtype=np.int16)
@@ -381,14 +391,17 @@ class StreamPipeline:
             except Exception as exc:  # pragma: no cover
                 LOG.warning("Streaming-Fehler: %s", exc)
                 partial = None
-            if partial and not partial.is_empty() and not is_hallucination(partial.text):
-                await self.emit(
-                    {
+            if partial and not partial.is_empty():
+                speaker, spoken = split_speaker(partial.text)
+                if spoken and not is_hallucination(spoken):
+                    payload = {
                         "type": "partial",
-                        "text": partial.text,
+                        "text": spoken,
                         "lang": partial.language or self.language,
                     }
-                )
+                    if speaker is not None:
+                        payload["speaker"] = speaker
+                    await self.emit(payload)
 
         if any(kind == "final" for kind, _audio in events):
             await self._finish_stream()
@@ -699,6 +712,11 @@ def parse_args() -> argparse.Namespace:
         "--nemotron-partials",
         action="store_true",
         help="Zwischenergebnisse anfordern (teuer: 30B-Modell pro Teilsegment)",
+    )
+    nemo.add_argument(
+        "--nemotron-speakers",
+        action="store_true",
+        help="Sprecher-Tags (<spk:0>) anfordern und als 'speaker' mitliefern",
     )
 
     return parser.parse_args()

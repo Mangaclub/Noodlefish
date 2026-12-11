@@ -146,6 +146,33 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
+/* Sprecherfarben: sechs kompakte Farbfelder nebeneinander */
+.speaker-colors {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.speaker-colors label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.speaker-colors input[type="color"] {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
 .switch {
   display: flex;
   align-items: flex-start;
