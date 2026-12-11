@@ -182,17 +182,17 @@
             <input id="sttAutoHideSec" type="number" min="0" max="120" step="5" />
             <span class="hint" data-i18n="hint.autoHide">0 = never hide.</span>
           </div>
-          <div class="field">
+          <div class="field field-wide">
             <label data-i18n="label.speakerColors">Speaker colours</label>
-            <div class="speaker-colors" id="speakerColors">
-              <label>1 <input type="color" data-speaker="1" /></label>
-              <label>2 <input type="color" data-speaker="2" /></label>
-              <label>3 <input type="color" data-speaker="3" /></label>
-              <label>4 <input type="color" data-speaker="4" /></label>
-              <label>5 <input type="color" data-speaker="5" /></label>
-              <label>6 <input type="color" data-speaker="6" /></label>
-            </div>
-            <div class="row">
+            <div class="row speaker-colors-row">
+              <div class="speaker-colors" id="speakerColors">
+                <label>1 <input type="color" data-speaker="1" /></label>
+                <label>2 <input type="color" data-speaker="2" /></label>
+                <label>3 <input type="color" data-speaker="3" /></label>
+                <label>4 <input type="color" data-speaker="4" /></label>
+                <label>5 <input type="color" data-speaker="5" /></label>
+                <label>6 <input type="color" data-speaker="6" /></label>
+              </div>
               <button type="button" class="ghost" id="resetSpeakerColors" data-i18n="button.resetColors">Reset colours</button>
             </div>
             <span class="hint" data-i18n="hint.speakerColors">Only models that emit speaker tags (e.g. Nemotron 3.5 Transcribe).</span>

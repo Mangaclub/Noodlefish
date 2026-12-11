@@ -146,12 +146,23 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
-/* Sprecherfarben: sechs kompakte Farbfelder nebeneinander */
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+/* Sprecherfarben: sechs gleichmaessige Farbfelder in einer Zeile */
+.speaker-colors-row {
+  align-items: flex-end;
+  gap: 16px;
+}
+
 .speaker-colors {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1 1 320px;
+  width: 100%;
+  max-width: 480px;
 }
 
 .speaker-colors label {
@@ -164,8 +175,8 @@ input[type="range"] {
 }
 
 .speaker-colors input[type="color"] {
-  width: 44px;
-  height: 28px;
+  width: 100%;
+  height: 30px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 6px;
