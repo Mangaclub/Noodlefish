@@ -327,6 +327,7 @@ $current = @{
   modelsDir   = if ($ModelsDir) { $ModelsDir } elseif ($config.modelsDir) { $config.modelsDir } else { $ModelsDir }
   partialMs   = if ($config.partialMs) { [int]$config.partialMs } else { 700 }
   silenceMs   = if ($config.silenceMs) { [int]$config.silenceMs } else { 500 }
+  nemotronSpeakers = if ($config.nemotronSpeakers) { [bool]$config.nemotronSpeakers } else { $false }
 }
 
 if ($Analyze) {
@@ -343,9 +344,13 @@ if ($Quick) {
   $Language = $current.language
   $ModelsDir = $current.modelsDir
   if (-not $NoStart) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "start.ps1") `
-      -Device $Device -SttBackend $SttBackend -Language $Language -ModelsDir $ModelsDir `
-      -PartialMs $current.partialMs -SilenceMs $current.silenceMs
+    $startArgs = @(
+      "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $root "start.ps1"),
+      "-Device", $Device, "-SttBackend", $SttBackend, "-Language", $Language, "-ModelsDir", $ModelsDir,
+      "-PartialMs", $current.partialMs, "-SilenceMs", $current.silenceMs
+    )
+    if ($current.nemotronSpeakers) { $startArgs += "-NemotronSpeakers" }
+    & powershell @startArgs
   }
   exit 0
 }
@@ -396,6 +401,7 @@ while ($running) {
         "-PartialMs", "$($current.partialMs)", "-SilenceMs", "$($current.silenceMs)"
       )
       if ($current.language) { $arguments += @("-Language", $current.language) }
+      if ($current.nemotronSpeakers) { $arguments += "-NemotronSpeakers" }
       & powershell @arguments
       $running = $false
     }
@@ -406,6 +412,7 @@ while ($running) {
       if ($pick -eq "2") { $current.device = "cuda" }
       elseif ($pick -eq "3") { $current.device = "cpu" }
       else { $current.device = "auto" }
+      Save-Config $current
     }
     "3" {
       Write-Host ""
@@ -419,13 +426,22 @@ while ($running) {
       }
       if ($current.sttBackend -eq "nemotron") {
         Write-Note "Nemotron braucht einen eigenen Server (NeMo-Speech.cpp/vLLM) auf Port 8080." "Yellow"
+        $speak = Read-Answer "Sprecherfarben aktivieren? (j/n)" "n"
+        $current.nemotronSpeakers = ($speak -match "^(j|ja|y|yes|1)$")
+        if ($current.nemotronSpeakers) {
+          Write-Note "Aktiv: Nemotron liefert Sprecher-Tags, Farben 1-6 stellst du in der Erweiterung ein." "Green"
+        }
+      } else {
+        $current.nemotronSpeakers = $false
       }
+      Save-Config $current
     }
     "4" {
       Write-Host ""
       Write-Host "   Beispiele: ja (Japanisch), ko, zh-CN, en, de, es, pt, ru - leer = automatisch"
       $pick = Read-Answer "Sprachcode (Enter = automatisch)"
       $current.language = if ($pick) { $pick } else { "" }
+      Save-Config $current
     }
     "5" {
       Write-Host ""

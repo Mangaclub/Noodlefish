@@ -16,6 +16,7 @@ param(
   [string]$Language = "",
   [string]$ModelsDir = "",
   [string]$ConfigPath = "",
+  [switch]$NemotronSpeakers,
   [int]$PartialMs = 700,
   [int]$SilenceMs = 500,
   [switch]$NoSubs,
@@ -40,6 +41,7 @@ if (Test-Path $ConfigPath) {
     if (-not $PSBoundParameters.ContainsKey("ModelsDir") -and $stored.modelsDir) { $ModelsDir = [string]$stored.modelsDir }
     if (-not $PSBoundParameters.ContainsKey("PartialMs") -and $stored.partialMs) { $PartialMs = [int]$stored.partialMs }
     if (-not $PSBoundParameters.ContainsKey("SilenceMs") -and $stored.silenceMs) { $SilenceMs = [int]$stored.silenceMs }
+    if (-not $PSBoundParameters.ContainsKey("NemotronSpeakers") -and $stored.nemotronSpeakers) { $NemotronSpeakers = [switch]$true }
     $configSource = Split-Path -Leaf $ConfigPath
   } catch {
     $configSource = (Split-Path -Leaf $ConfigPath) + " (nicht lesbar)"
@@ -129,6 +131,7 @@ $args = @(
   "-SilenceMs", "$SilenceMs"
 )
 if ($Language) { $args += @("-Language", $Language) }
+if ($NemotronSpeakers) { $args += "-NemotronSpeakers" }
 if ($NoSubs) { $args += "-NoSubs" }
 if ($NoTranslate) { $args += "-NoTranslate" }
 

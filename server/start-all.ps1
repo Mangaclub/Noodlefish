@@ -7,6 +7,7 @@
 #   powershell -ExecutionPolicy Bypass -File server\start-all.ps1 -SttBackend nemotron -NemotronUrl http://127.0.0.1:8080
 #   powershell -ExecutionPolicy Bypass -File server\start-all.ps1 -ModelsDir D:\models
 #   powershell -ExecutionPolicy Bypass -File server\start-all.ps1 -Device cpu
+#   powershell -ExecutionPolicy Bypass -File server\start-all.ps1 -SttBackend nemotron -NemotronSpeakers
 #
 # Standard ist Qwen3-ASR (bevorzugtes Modell) aus der eigenen Umgebung .venv-qwen.
 # -Device auto erkennt CUDA und ROCm gleich: beide melden sich in PyTorch als "cuda".
@@ -27,6 +28,7 @@ param(
   [string]$QwenDtype = "",
   [string]$NemotronUrl = "http://127.0.0.1:8080",
   [string]$NemotronModel = "salm",
+  [switch]$NemotronSpeakers,
   [int]$SilenceMs = 500,
   [int]$PartialMs = 700,
   [switch]$NoTranslate,
@@ -126,6 +128,10 @@ if (-not $NoSubs) {
     }
     "nemotron" {
       $sttArgs += @("--nemotron-url", $NemotronUrl, "--nemotron-model", (Format-Arg $NemotronModel))
+      if ($NemotronSpeakers) {
+        $sttArgs += "--nemotron-speakers"
+        Write-Output "  Sprecher-Tags: an (Farben in den Einstellungen der Erweiterung)"
+      }
     }
   }
 
