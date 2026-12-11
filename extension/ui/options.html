@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title data-i18n="app.settingsTitle">YouTube Live Chat Translator - Settings</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <img src="../icons/icon.svg" alt="" />
+        <div>
+          <h1 data-i18n="app.title">YouTube Live Chat Translator</h1>
+          <p data-i18n="options.heroText">Fully local.</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2 data-i18n="section.ui">Interface and language</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="uiLanguage" data-i18n="label.uiLanguage">Interface language</label>
+            <select id="uiLanguage"></select>
+            <span class="hint" data-i18n="hint.uiLanguage">Applies to popup and settings.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="section.model">Local model</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="provider" data-i18n="label.provider">Interface</label>
+            <select id="provider">
+              <option value="ollama">Ollama (native API)</option>
+              <option value="openai" data-i18n="provider.openai">OpenAI-compatible</option>
+              <option value="nmt" data-i18n="provider.nmt">NMT server</option>
+            </select>
+            <span class="hint" data-i18n="hint.provider">Everything runs locally.</span>
+          </div>
+
+          <div class="field">
+            <label for="baseUrl" data-i18n="label.baseUrl">Base URL</label>
+            <input id="baseUrl" type="url" spellcheck="false" placeholder="http://127.0.0.1:11434" />
+            <span class="hint" data-i18n-html="hint.baseUrl">127.0.0.1:11434</span>
+          </div>
+
+          <div class="field">
+            <label for="model" data-i18n="label.model">Model</label>
+            <input id="model" type="text" list="modelList" spellcheck="false" placeholder="gemma3:4b" />
+            <datalist id="modelList"></datalist>
+            <div class="row">
+              <button type="button" class="ghost" id="loadModels" data-i18n="models.load">Load models</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="apiKey" data-i18n="label.apiKey">API key (optional)</label>
+            <input id="apiKey" type="password" spellcheck="false" data-i18n-placeholder="placeholder.apiKey" placeholder="optional" />
+          </div>
+
+          <div class="field">
+            <label for="keepAlive" data-i18n="label.keepAlive">Keep model in RAM</label>
+            <input id="keepAlive" type="text" spellcheck="false" placeholder="30m" />
+            <span class="hint" data-i18n-html="hint.keepAlive">30m</span>
+          </div>
+
+          <div class="field">
+            <label for="timeoutMs" data-i18n="label.timeout">Timeout per request (ms)</label>
+            <input id="timeoutMs" type="number" min="1000" max="120000" step="1000" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="section.incoming">Chat translation (incoming)</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="chatSourceLang" data-i18n="label.chatSourceLang">Language in the stream</label>
+            <select id="chatSourceLang"></select>
+            <span class="hint" data-i18n="hint.chatSourceLang">Automatic detects the language.</span>
+          </div>
+          <div class="field">
+            <label for="chatTargetLang" data-i18n="label.chatTargetLang">Target language for me</label>
+            <select id="chatTargetLang"></select>
+          </div>
+          <div class="field">
+            <label for="incomingDisplay" data-i18n="label.incomingDisplay">Display</label>
+            <select id="incomingDisplay">
+              <option value="below" data-i18n="option.displayBelow">Translation below the original</option>
+              <option value="replace" data-i18n="option.displayReplace">Translation only</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid" style="margin-top: 14px">
+          <label class="switch">
+            <input type="checkbox" id="incomingEnabled" />
+            <span>
+              <span class="title" data-i18n="switch.incomingTitle">Translate chat automatically</span>
+              <span class="desc" data-i18n="switch.incomingDesc">New messages are translated.</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="section.outgoing">Your messages (outgoing)</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="outgoingTargetLang" data-i18n="label.outgoingTargetLang">Target language in chat</label>
+            <select id="outgoingTargetLang"></select>
+            <span class="hint" data-i18n="hint.outgoingTargetLang">Your text is translated before sending.</span>
+          </div>
+        </div>
+        <div class="grid" style="margin-top: 14px">
+          <label class="switch">
+            <input type="checkbox" id="outgoingEnabled" />
+            <span>
+              <span class="title" data-i18n="switch.outgoingTitle">Translate my input automatically</span>
+              <span class="desc" data-i18n="switch.outgoingDesc">Enter translates first, then sends.</span>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="autoSend" />
+            <span>
+              <span class="title" data-i18n="switch.autoSendTitle">Send right after translating</span>
+              <span class="desc" data-i18n="switch.autoSendDesc">Off: the translation stays in the box.</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="section.stt">Live subtitles (speech-to-text)</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="sttUrl" data-i18n="label.sttUrl">STT server URL</label>
+            <input id="sttUrl" type="text" spellcheck="false" placeholder="http://127.0.0.1:8765" />
+            <span class="hint" data-i18n-html="hint.sttUrl">Local server.</span>
+          </div>
+          <div class="field">
+            <label for="sttSourceLang" data-i18n="label.sttSourceLang">Spoken language</label>
+            <select id="sttSourceLang"></select>
+          </div>
+          <div class="field">
+            <label for="sttLayout" data-i18n="label.sttLayout">Display</label>
+            <select id="sttLayout">
+              <option value="window" data-i18n="option.layoutWindow">Floating window</option>
+              <option value="banner" data-i18n="option.layoutBanner">Banner over the player</option>
+            </select>
+            <span class="hint" data-i18n="hint.sttLayout">Drag the header to move.</span>
+          </div>
+          <div class="field" id="sttPositionField">
+            <label for="sttPosition" data-i18n="label.sttPosition">Banner position</label>
+            <select id="sttPosition">
+              <option value="bottom" data-i18n="option.bottom">Bottom</option>
+              <option value="top" data-i18n="option.top">Top</option>
+            </select>
+          </div>
+          <div class="field" id="sttWindowField">
+            <label data-i18n="label.window">Window</label>
+            <button type="button" class="ghost" id="resetWindow" data-i18n="button.resetWindow">Reset position</button>
+            <span class="hint" data-i18n="hint.window">Size and position are saved.</span>
+          </div>
+          <div class="field">
+            <label for="sttFontSize"><span data-i18n="label.fontSize">Font size</span> <output id="sttFontSizeOut"></output></label>
+            <input id="sttFontSize" type="range" min="12" max="48" step="1" />
+          </div>
+          <div class="field">
+            <label for="sttHistory" data-i18n="label.history">History (lines)</label>
+            <select id="sttHistory">
+              <option value="1" data-i18n="option.history1">1 - current line only</option>
+              <option value="3">3</option>
+              <option value="5">5</option>
+              <option value="7">7</option>
+              <option value="9">9</option>
+            </select>
+            <span class="hint" data-i18n="hint.history">Older sentences stay visible.</span>
+          </div>
+          <div class="field">
+            <label for="sttAutoHideSec" data-i18n="label.autoHide">Hide after (seconds)</label>
+            <input id="sttAutoHideSec" type="number" min="0" max="120" step="5" />
+            <span class="hint" data-i18n="hint.autoHide">0 = never hide.</span>
+          </div>
+        </div>
+        <div class="grid" style="margin-top: 14px">
+          <label class="switch">
+            <input type="checkbox" id="sttEnabled" />
+            <span>
+              <span class="title" data-i18n="switch.sttEnabledTitle">Enable subtitles</span>
+              <span class="desc" data-i18n="switch.sttEnabledDesc">Audio is transcribed and translated locally.</span>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="sttTranslate" />
+            <span>
+              <span class="title" data-i18n="switch.sttTranslateTitle">Translate the transcript</span>
+              <span class="desc" data-i18n="switch.sttTranslateDesc">Off: original text only.</span>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="sttTranslatePartials" />
+            <span>
+              <span class="title" data-i18n="switch.sttPartialsTitle">Translate interim results</span>
+              <span class="desc" data-i18n="switch.sttPartialsDesc">Faster display, more model calls.</span>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="sttShowOriginal" />
+            <span>
+              <span class="title" data-i18n="switch.sttOriginalTitle">Show the original text</span>
+              <span class="desc" data-i18n="switch.sttOriginalDesc">Smaller second line.</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="primary" id="save" data-i18n="button.save">Save</button>
+        <button type="button" id="test" data-i18n="button.test">Test connection</button>
+        <button type="button" class="ghost" id="clearCache" data-i18n="button.clearCache">Clear cache</button>
+        <span class="status" id="status" data-i18n="status.ready">ready</span>
+      </div>
+      <pre class="result" id="result"></pre>
+    </div>
+
+    <script src="../shared/i18n.js"></script>
+    <script src="../shared/languages.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title data-i18n="app.popupTitle">Live Chat Translator</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="popup">
+    <h1 data-i18n="app.popupTitle">Live Chat Translator</h1>
+    <p class="sub" id="providerLine">-</p>
+
+    <label class="switch">
+      <input type="checkbox" id="incomingEnabled" />
+      <span>
+        <span class="title" data-i18n="popup.chat">Translate chat</span>
+        <span class="desc" data-i18n="popup.chatDesc">Incoming messages</span>
+      </span>
+    </label>
+
+    <label class="switch">
+      <input type="checkbox" id="outgoingEnabled" />
+      <span>
+        <span class="title" data-i18n="popup.outgoing">Translate my input</span>
+        <span class="desc" data-i18n="popup.outgoingDesc">Convert before sending</span>
+      </span>
+    </label>
+
+    <label class="switch">
+      <input type="checkbox" id="sttEnabled" />
+      <span>
+        <span class="title" data-i18n="popup.stt">Live subtitles</span>
+        <span class="desc" data-i18n="popup.sttDesc">Stream audio to text to translation</span>
+      </span>
+    </label>
+
+    <div class="field" style="margin-top: 10px">
+      <label for="chatTargetLang" data-i18n="popup.myLanguage">My language</label>
+      <select id="chatTargetLang"></select>
+    </div>
+
+    <div class="field" style="margin-top: 10px">
+      <label for="outgoingTargetLang" data-i18n="popup.chatLanguage">Chat language</label>
+      <select id="outgoingTargetLang"></select>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="test" data-i18n="popup.test">Test</button>
+      <button type="button" class="primary" id="options" data-i18n="popup.settings">Settings</button>
+    </div>
+
+    <p class="footnote" id="status" data-i18n="popup.ready">ready</p>
+
+    <script src="../shared/i18n.js"></script>
+    <script src="../shared/languages.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

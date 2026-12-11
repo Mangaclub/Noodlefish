@@ -1,0 +1,22 @@
+# NMT-Backend (NLLB-200) – https://huggingface.co/facebook/nllb-200-3.3B
+#
+# pip install -r requirements-mt.txt
+#
+# CUDA-Variante von PyTorch (empfohlen, RTX 3090):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu126
+# ohne GPU:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# AMD ROCm (nur Linux/WSL2; Windows-Wheels nur ueber AMDs Nightly-Index):
+#   pip install torch --index-url https://download.pytorch.org/whl/rocm7.0
+# Hinweis: ROCm meldet sich in PyTorch als "cuda" - mt_server.py --device auto waehlt es automatisch.
+
+fastapi>=0.110
+uvicorn[standard]>=0.27
+torch>=2.4
+transformers>=4.45
+sentencepiece>=0.2
+protobuf>=4.25
+numpy>=1.24
+
+# Optional: erkennt die Quellsprache, wenn die Erweiterung "auto" sendet.
+langdetect>=1.0.9

@@ -1,0 +1,13 @@
+# Minimalabhängigkeiten für den lokalen Streaming-STT-Server (Whisper-Backend)
+fastapi>=0.110
+uvicorn[standard]>=0.27
+faster-whisper>=1.0.3
+numpy>=1.24
+
+# Optional, aber empfohlen: deutlich bessere Sprachsegmentierung als die RMS-Notlösung
+webrtcvad-wheels>=2.0.14
+
+# Weitere Backends:
+#   Qwen3-ASR  -> requirements-qwen3-asr.txt
+#   Nemotron   -> keine Zusatzpakete (HTTP gegen NeMo-Speech.cpp / vLLM / NIM)
+

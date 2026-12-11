@@ -1,0 +1,286 @@
+/* ==========================================================================
+   YouTube Live-Chat Übersetzer – Stile für Chat, Untertitel und Badges
+   ========================================================================== */
+
+/* --- Übersetzte Chat-Nachricht ------------------------------------------- */
+
+.ytlt-tr {
+  display: block;
+  margin: 2px 0 6px;
+  padding: 1px 0 1px 8px;
+  border-left: 2px solid var(--yt-spec-call-to-action, #3ea6ff);
+  font-family: "Roboto", "Arial", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--yt-spec-text-secondary, #aaaaaa);
+  transition: color 0.15s ease;
+}
+
+.ytlt-tr.ytlt-pending {
+  opacity: 0.45;
+  font-style: italic;
+}
+
+.ytlt-tr.ytlt-error {
+  border-left-color: #ff5252;
+  color: #ff8a80;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+yt-live-chat-text-message-renderer.ytlt-replace #message,
+yt-live-chat-paid-message-renderer.ytlt-replace #message,
+yt-live-chat-membership-item-renderer.ytlt-replace #header-subtext {
+  display: none !important;
+}
+
+yt-live-chat-text-message-renderer.ytlt-replace .ytlt-tr,
+yt-live-chat-paid-message-renderer.ytlt-replace .ytlt-tr,
+yt-live-chat-membership-item-renderer.ytlt-replace .ytlt-tr {
+  color: var(--yt-spec-text-primary, #f1f1f1);
+  font-size: 13px;
+  margin-top: 0;
+}
+
+/* --- Schnellzugriff im Chat --------------------------------------------- */
+
+.ytlt-pill {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2147480000;
+  display: flex;
+  gap: 6px;
+  font-family: "Roboto", "Arial", sans-serif;
+  font-size: 11px;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+.ytlt-pill:hover,
+.ytlt-pill:focus-within {
+  opacity: 1;
+}
+
+.ytlt-pill button {
+  all: unset;
+  cursor: pointer;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ytlt-pill button[data-on="1"] {
+  background: #3ea6ff;
+  border-color: #3ea6ff;
+  color: #0a0a0a;
+}
+
+/* In der Chat-Kopfzeile: kein Overlay, sondern Teil der Leiste */
+.ytlt-pill.ytlt-pill-inline {
+  position: static;
+  margin-right: 6px;
+  align-self: center;
+  opacity: 0.9;
+}
+
+.ytlt-pill.ytlt-pill-inline button {
+  padding: 3px 7px;
+  font-size: 10px;
+}
+
+/* --- Status-Badge -------------------------------------------------------- */
+
+.ytlt-badge {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 2147481000;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #ffffff;
+  font-family: "Roboto", "Arial", sans-serif;
+  font-size: 12px;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.ytlt-badge.ytlt-hidden {
+  opacity: 0;
+}
+
+/* --- Untertitel --------------------------------------------------------- */
+
+#ytlt-subs {
+  --ytlt-sub-size: 22px;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 92px;
+  width: min(1100px, 88vw);
+  z-index: 2147483000;
+  pointer-events: none;
+  text-align: center;
+  font-family: "Roboto", "Arial", sans-serif;
+  transition: opacity 0.25s ease;
+}
+
+#ytlt-subs.ytlt-pos-top {
+  bottom: auto;
+  top: 88px;
+}
+
+#ytlt-subs.ytlt-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#ytlt-subs .ytlt-subs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  max-height: 46vh;
+  overflow: hidden;
+}
+
+#ytlt-subs .ytlt-sub-row {
+  max-width: 100%;
+  padding: 0.28em 0.62em;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.74);
+}
+
+#ytlt-subs .ytlt-sub-tr {
+  display: block;
+  color: #ffffff;
+  font-size: var(--ytlt-sub-size);
+  font-weight: 600;
+  line-height: 1.32;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#ytlt-subs .ytlt-sub-src {
+  margin-top: 3px;
+  color: #ffffff;
+  opacity: 0.72;
+  font-size: calc(var(--ytlt-sub-size) * 0.62);
+  line-height: 1.3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#ytlt-subs .ytlt-sub-row.ytlt-sub-partial .ytlt-sub-tr {
+  opacity: 0.72;
+  font-weight: 500;
+}
+
+#ytlt-subs .ytlt-sub-status {
+  margin-bottom: 6px;
+  color: #ffffff;
+  opacity: 0.8;
+  font-size: calc(var(--ytlt-sub-size) * 0.55);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* --- Schwebendes Fenster (Sprachbubble) -------------------------------- */
+
+#ytlt-subs .ytlt-window-bar,
+#ytlt-subs .ytlt-window-resize {
+  display: none;
+}
+
+#ytlt-subs.ytlt-mode-window {
+  left: auto;
+  top: auto;
+  bottom: auto;
+  transform: none;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: left;
+  pointer-events: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(16, 16, 18, 0.84);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+}
+
+#ytlt-subs.ytlt-mode-window.ytlt-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#ytlt-subs.ytlt-mode-window .ytlt-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  cursor: grab;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+#ytlt-subs.ytlt-mode-window .ytlt-window-bar:active {
+  cursor: grabbing;
+}
+
+#ytlt-subs.ytlt-mode-window .ytlt-window-grip {
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+#ytlt-subs.ytlt-mode-window .ytlt-sub-status {
+  margin: 8px 12px 0;
+  font-size: calc(var(--ytlt-sub-size) * 0.5);
+  text-align: left;
+}
+
+#ytlt-subs.ytlt-mode-window .ytlt-subs-list {
+  flex: 1 1 auto;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 4px;
+  max-height: none;
+  padding: 8px 12px 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+#ytlt-subs.ytlt-mode-window .ytlt-sub-row {
+  padding: 2px 0;
+  background: none;
+  border-radius: 0;
+  text-align: left;
+}
+
+#ytlt-subs.ytlt-mode-window .ytlt-window-resize {
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.35) 50%);
+  border-bottom-right-radius: 14px;
+}

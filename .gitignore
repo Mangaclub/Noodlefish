@@ -1,0 +1,21 @@
+# Build-Artefakte
+web-ext-artifacts/
+*.xpi
+*.zip
+
+# Node
+node_modules/
+package-lock.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-qwen/
+venv/
+
+# Lokale Testartefakte
+.tmp/
+
+# Lokale Konfiguration (von setup.cmd erzeugt, maschinenspezifisch)
+ytlt.config.json

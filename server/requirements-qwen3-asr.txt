@@ -1,0 +1,26 @@
+# Qwen3-ASR-Backend (https://github.com/QwenLM/Qwen3-ASR)
+#
+# WICHTIG: qwen-asr pinnt transformers==4.57.x und zieht gradio/pandas/numba mit.
+# Es darf deshalb NICHT in dieselbe Umgebung wie der NMT-Server (transformers 5.x).
+# Eigene Umgebung anlegen:
+#
+#   cd server
+#   python -m venv .venv-qwen
+#   .\.venv-qwen\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cu126
+#   .\.venv-qwen\Scripts\pip install -U qwen-asr
+#   .\.venv-qwen\Scripts\python stt_server.py --backend qwen3-asr --qwen-model Qwen/Qwen3-ASR-1.7B \
+#       --qwen-engine transformers --qwen-device-map cuda:0
+#
+# AMD-GPU: Qwen3-ASR laeuft ueber PyTorch auch mit ROCm (Linux/WSL2: Index .../whl/rocm7.0).
+#           ROCm meldet sich als "cuda"; alternativ --qwen-device-map cpu --qwen-dtype float32.
+#           faster-whisper (CTranslate2) unterstuetzt ROCm dagegen NICHT.
+#
+# Nativen Streaming gibt es nur mit der vLLM-Engine (Linux/WSL2), nicht unter nativem Windows.
+#
+# Modelle werden beim ersten Start automatisch geladen:
+#   Qwen/Qwen3-ASR-1.7B   (beste Qualitaet, ~3.4 GB bf16)
+#   Qwen/Qwen3-ASR-0.6B   (schnellste Variante)
+#   Qwen/Qwen3-ForcedAligner-0.6B (nur fuer Zeitstempel noetig)
+
+qwen-asr
+numpy>=1.24
