@@ -1,8 +1,8 @@
-# Noodlefish – YouTube Live-Chat Übersetzer (lokal)
+# 🐟 Noodlefish – YouTube Live-Chat Übersetzer (lokal)
 
 > 🇬🇧 English overview: [README.md](README.md)
 
-Firefox-Erweiterung, die YouTube-Live-Chats **vollständig lokal** übersetzt – ohne Cloud, ohne API-Keys,
+**Noodlefish** ist eine Firefox-Erweiterung, die YouTube-Live-Chats **vollständig lokal** übersetzt – ohne Cloud, ohne API-Keys,
 ohne Telemetrie. Zusätzlich werden eigene Nachrichten vor dem Senden automatisch in die Sprache des
 Streams zurückübersetzt, und optional läuft eine **Echtzeit-Untertitelung** des Stream-Audios über einen
 lokalen Speech-to-Text-Server.
@@ -111,7 +111,7 @@ der Hugging-Face-Cache bzw. das Repo.
 2. **Temporäre Erweiterung laden …** → `extension/manifest.json` auswählen.
 3. Alternativ dauerhaft paketieren:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File build-extension.ps1   # -> web-ext-artifacts/youtube-live-translate-<version>.zip
+   powershell -ExecutionPolicy Bypass -File build-extension.ps1   # -> web-ext-artifacts/noodlefish-<version>.zip
    npx web-ext sign --source-dir extension                       # benötigt AMO-Zugangsdaten
    ```
    Das ZIP lässt sich in der Developer Edition auch unsigniert dauerhaft installieren

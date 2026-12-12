@@ -21,7 +21,7 @@ if (-not (Test-Path (Join-Path $src "manifest.json"))) {
 }
 
 $manifest = Get-Content (Join-Path $src "manifest.json") -Raw -Encoding UTF8 | ConvertFrom-Json
-$dest = Join-Path $out ("youtube-live-translate-{0}.zip" -f $manifest.version)
+$dest = Join-Path $out ("noodlefish-{0}.zip" -f $manifest.version)
 
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 if (Test-Path $dest) { Remove-Item $dest -Force }

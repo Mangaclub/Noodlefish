@@ -87,7 +87,7 @@ function Ensure-Venv([string]$path, $launcher) {
 
 # --- Voraussetzungen ---------------------------------------------------------
 
-Write-Host "YouTube Live-Chat Uebersetzer - Modell-Installer" -ForegroundColor White
+Write-Host "Noodlefish - Modell-Installer" -ForegroundColor White
 Write-Host "Zielordner Modelle: $ModelsDir"
 
 $launcher = Get-PythonLauncher

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Live-Chat Übersetzer (lokal)",
+  "name": "Noodlefish – YouTube Live-Übersetzer",
   "short_name": "YTLT",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Übersetzt YouTube-Live-Chats und eigene Nachrichten vollständig lokal per LLM (Ollama / OpenAI-kompatibel) – inklusive optionaler Echtzeit-Untertitel aus dem Stream-Audio.",
   "browser_specific_settings": {
     "gecko": {
@@ -29,7 +29,7 @@
     "scripts": ["shared/i18n.js", "shared/languages.js", "background.js"]
   },
   "action": {
-    "default_title": "Live-Chat Übersetzer",
+    "default_title": "Noodlefish",
     "default_popup": "ui/popup.html",
     "default_icon": {
       "48": "icons/icon.svg"

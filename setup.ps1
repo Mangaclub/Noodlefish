@@ -241,7 +241,7 @@ function Get-Recommendation($info) {
 
 function Show-Analysis($info, $recommendation) {
   Write-Host ""
-  Write-Host "YouTube Live-Chat Uebersetzer - Systemanalyse" -ForegroundColor White
+  Write-Host "Noodlefish - Systemanalyse" -ForegroundColor White
 
   Write-Head "System"
   Write-Kv "Betriebssystem" $info.os

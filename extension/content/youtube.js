@@ -1,6 +1,6 @@
 /* global YTLT_LANGUAGES, YTLTSubtitleHistory, YTLTSubtitleView, YTLTFloatingWindow, YTLTI18n, ytltLangName */
 /*
- * YouTube Live-Chat Übersetzer
+ * Noodlefish
  * - eingehende Chat-Nachrichten -> Zielsprache
  * - eigene Nachrichten -> Sprache des Streams
  * - optional: Stream-Audio -> lokaler STT-Server -> Untertitel (übersetzt)

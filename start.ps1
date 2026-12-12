@@ -80,7 +80,7 @@ if ($Stop) {
 
 # --- Voraussetzungen -------------------------------------------------------
 
-Write-Host "YouTube Live-Chat Uebersetzer - Schnellstart" -ForegroundColor White
+Write-Host "Noodlefish - Schnellstart" -ForegroundColor White
 
 $mtPython = Join-Path $server ".venv\Scripts\python.exe"
 $qwenPython = Join-Path $server ".venv-qwen\Scripts\python.exe"

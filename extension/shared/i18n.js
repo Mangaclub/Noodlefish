@@ -24,8 +24,8 @@
 
   var MESSAGES = {
     de: {
-      'app.popupTitle': 'Live-Chat Übersetzer',
-      'app.settingsTitle': 'YouTube Live-Chat Übersetzer – Einstellungen',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – Einstellungen',
 
       'popup.chat': 'Chat übersetzen',
       'popup.chatDesc': 'Eingehende Nachrichten',
@@ -186,8 +186,8 @@
     },
 
     en: {
-      'app.popupTitle': 'Live Chat Translator',
-      'app.settingsTitle': 'YouTube Live Chat Translator – Settings',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – Settings',
 
       'popup.chat': 'Translate chat',
       'popup.chatDesc': 'Incoming messages',
@@ -348,8 +348,8 @@
     },
 
     es: {
-      'app.popupTitle': 'Traductor del chat en vivo',
-      'app.settingsTitle': 'Traductor del chat en vivo de YouTube – Ajustes',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – Ajustes',
 
       'popup.chat': 'Traducir el chat',
       'popup.chatDesc': 'Mensajes entrantes',
@@ -510,8 +510,8 @@
     },
 
     fr: {
-      'app.popupTitle': 'Traducteur du chat en direct',
-      'app.settingsTitle': 'Traducteur du chat en direct YouTube – Réglages',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – Réglages',
 
       'popup.chat': 'Traduire le chat',
       'popup.chatDesc': 'Messages entrants',
@@ -672,8 +672,8 @@
     },
 
     'pt-BR': {
-      'app.popupTitle': 'Tradutor do chat ao vivo',
-      'app.settingsTitle': 'Tradutor do chat ao vivo do YouTube – Configurações',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – Configurações',
 
       'popup.chat': 'Traduzir o chat',
       'popup.chatDesc': 'Mensagens recebidas',
@@ -834,8 +834,8 @@
     },
 
     ru: {
-      'app.popupTitle': 'Переводчик живого чата',
-      'app.settingsTitle': 'Переводчик живого чата YouTube – Настройки',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – Настройки',
 
       'popup.chat': 'Переводить чат',
       'popup.chatDesc': 'Входящие сообщения',
@@ -996,8 +996,8 @@
     },
 
     ja: {
-      'app.popupTitle': 'ライブチャット翻訳',
-      'app.settingsTitle': 'YouTube ライブチャット翻訳 – 設定',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – 設定',
 
       'popup.chat': 'チャットを翻訳',
       'popup.chatDesc': '受信メッセージ',
@@ -1158,8 +1158,8 @@
     },
 
     ko: {
-      'app.popupTitle': '실시간 채팅 번역기',
-      'app.settingsTitle': 'YouTube 실시간 채팅 번역기 – 설정',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – 설정',
 
       'popup.chat': '채팅 번역',
       'popup.chatDesc': '받은 메시지',
@@ -1320,8 +1320,8 @@
     },
 
     'zh-CN': {
-      'app.popupTitle': '直播聊天翻译',
-      'app.settingsTitle': 'YouTube 直播聊天翻译 – 设置',
+      'app.popupTitle': 'Noodlefish',
+      'app.settingsTitle': 'Noodlefish – 设置',
 
       'popup.chat': '翻译聊天',
       'popup.chatDesc': '收到的消息',
@@ -1487,7 +1487,7 @@
   /* Schlüssel, die nach den Hauptblöcken dazugekommen sind. */
   var EXTRA = {
     de: {
-      'app.title': 'YouTube Live-Chat Übersetzer',
+      'app.title': 'Noodlefish',
       'label.autoDetect': 'Automatisch erkennen',
       'label.speakerColors': 'Sprecherfarben',
       'hint.speakerColors': 'Nur Modelle, die Sprecher-Tags liefern (z. B. Nemotron 3.5 Transcribe). Farben gelten für Sprecher 1–6.',
@@ -1495,7 +1495,7 @@
       'status.colorsReset': 'Sprecherfarben zurückgesetzt'
     },
     en: {
-      'app.title': 'YouTube Live Chat Translator',
+      'app.title': 'Noodlefish',
       'label.autoDetect': 'Detect automatically',
       'label.speakerColors': 'Speaker colours',
       'hint.speakerColors': 'Only models that emit speaker tags (e.g. Nemotron 3.5 Transcribe). Colours apply to speakers 1–6.',
@@ -1503,7 +1503,7 @@
       'status.colorsReset': 'Speaker colours reset'
     },
     es: {
-      'app.title': 'Traductor del chat en vivo de YouTube',
+      'app.title': 'Noodlefish',
       'label.autoDetect': 'Detectar automáticamente',
       'label.speakerColors': 'Colores de hablantes',
       'hint.speakerColors': 'Solo modelos que emiten etiquetas de hablante (p. ej. Nemotron 3.5 Transcribe). Los colores se aplican a los hablantes 1–6.',
@@ -1511,7 +1511,7 @@
       'status.colorsReset': 'Colores de hablantes restablecidos'
     },
     fr: {
-      'app.title': 'Traducteur du chat en direct YouTube',
+      'app.title': 'Noodlefish',
       'label.autoDetect': 'Détection automatique',
       'label.speakerColors': 'Couleurs des intervenants',
       'hint.speakerColors': 'Uniquement les modèles qui produisent des étiquettes d’intervenant (p. ex. Nemotron 3.5 Transcribe). Les couleurs s’appliquent aux intervenants 1–6.',
@@ -1519,7 +1519,7 @@
       'status.colorsReset': 'Couleurs réinitialisées'
     },
     'pt-BR': {
-      'app.title': 'Tradutor do chat ao vivo do YouTube',
+      'app.title': 'Noodlefish',
       'label.autoDetect': 'Detectar automaticamente',
       'label.speakerColors': 'Cores dos falantes',
       'hint.speakerColors': 'Apenas modelos que emitem etiquetas de falante (ex.: Nemotron 3.5 Transcribe). As cores valem para os falantes 1–6.',
@@ -1527,7 +1527,7 @@
       'status.colorsReset': 'Cores dos falantes restauradas'
     },
     ru: {
-      'app.title': 'Переводчик живого чата YouTube',
+      'app.title': 'Noodlefish',
       'label.autoDetect': 'Определять автоматически',
       'label.speakerColors': 'Цвета говорящих',
       'hint.speakerColors': 'Только модели с метками говорящих (например, Nemotron 3.5 Transcribe). Цвета применяются к говорящим 1–6.',
@@ -1535,7 +1535,7 @@
       'status.colorsReset': 'Цвета говорящих сброшены'
     },
     ja: {
-      'app.title': 'YouTube ライブチャット翻訳',
+      'app.title': 'Noodlefish',
       'label.autoDetect': '自動判定',
       'label.speakerColors': '話者の色',
       'hint.speakerColors': '話者タグを出力するモデルのみ対応（例: Nemotron 3.5 Transcribe）。色は話者 1〜6 に適用されます。',
@@ -1543,7 +1543,7 @@
       'status.colorsReset': '話者の色をリセットしました'
     },
     ko: {
-      'app.title': 'YouTube 실시간 채팅 번역기',
+      'app.title': 'Noodlefish',
       'label.autoDetect': '자동 감지',
       'label.speakerColors': '화자 색상',
       'hint.speakerColors': '화자 태그를 출력하는 모델만 해당됩니다(예: Nemotron 3.5 Transcribe). 색상은 화자 1~6에 적용됩니다.',
@@ -1551,7 +1551,7 @@
       'status.colorsReset': '화자 색상을 초기화했습니다'
     },
     'zh-CN': {
-      'app.title': 'YouTube 直播聊天翻译',
+      'app.title': 'Noodlefish',
       'label.autoDetect': '自动识别',
       'label.speakerColors': '说话人颜色',
       'hint.speakerColors': '仅适用于输出说话人标签的模型（例如 Nemotron 3.5 Transcribe）。颜色对应说话人 1–6。',
