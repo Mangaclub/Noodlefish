@@ -26,6 +26,10 @@ No cloud, no account, no API key, nothing uploaded.
 
 ## Install
 
+Everything below is also available as a window - **Noodlefish Studio** (`studio.cmd`, or `./studio.sh` on
+Linux): system check, model selection, download, start/stop. It needs Rust once to build
+(`rustup.rs`), no PowerShell.
+
 1. **Python 3.11/3.12** with *Add python.exe to PATH*, and Firefox 128+.
 2. **Models + environments** - double-click:
    ```powershell
