@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" width="200" alt="Noodlefish">
+</p>
+
 # 🐟 Noodlefish
 
 **Understand and join YouTube live streams in any language - everything runs on your own PC.**

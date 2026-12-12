@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" width="200" alt="Noodlefish">
+</p>
+
 # 🐟 Noodlefish – YouTube Live-Chat Übersetzer (lokal)
 
 > 🇬🇧 English overview: [README.md](README.md)
@@ -118,7 +122,13 @@ der Hugging-Face-Cache bzw. das Repo.
    (`xpinstall.signatures.required=false`): `about:addons` → Zahnrad → **Add-on aus Datei installieren**.
    Wichtig: Die Einträge brauchen `/` als Pfadtrenner (`ui/popup.html`). `Compress-Archive` schreibt
    Backslashes – Firefox findet die eigenen Dateien dann nicht („kann die Datei … nicht finden“).
-4. Nach dem Laden: Symbol in der Toolbar → **Einstellungen** öffnen.
+4. Icons: `extension/icons/icon-*.png` werden aus `logo.png` erzeugt –
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File make-icons.ps1   # 16, 32, 48, 96, 128 px, transparenter Hintergrund
+   ```
+   Das Skript schneidet die Bildmarke ohne Wortmarke aus, macht den weißen Hintergrund transparent
+   (sonst erscheint das Logo in dunklen Themes als weißes Kästchen) und skaliert auf die Icon-Größen.
+5. Nach dem Laden: Symbol in der Toolbar → **Einstellungen** öffnen.
 
 ### 2.2 Lokales Übersetzungsmodell bereitstellen
 
