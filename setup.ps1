@@ -14,6 +14,7 @@ param(
   [ValidateSet("qwen3-asr", "whisper", "nemotron")]
   [string]$SttBackend = "",
   [string]$Language = "",
+  [string]$MtModel = "",
   [switch]$Analyze,
   [switch]$Quick,
   [switch]$NoStart
@@ -126,11 +127,21 @@ function Test-HfCache([string]$pattern) {
   }
 }
 
-function Get-ModelInfo {
+function Get-MtFolderName([string]$repo) {
+  if (-not $repo) { return "nllb-200-3.3B" }
+  $name = $repo.TrimEnd('/', '\')
+  if ($name -match '[\\/]') { $name = ($name -split '[\\/]')[-1] }
+  if (-not $name) { return "nllb-200-3.3B" }
+  return $name
+}
+
+function Get-ModelInfo([string]$mtModel = "") {
   $result = [ordered]@{ dir = $ModelsDir }
+  $mtFolder = Get-MtFolderName $mtModel
+  $result["mtName"] = $mtFolder
   $result["nllb"] = @{
-    local = (Test-Path (Join-Path $ModelsDir "nllb-200-3.3B\config.json"))
-    hf    = (Test-HfCache "models--*nllb-200-3.3B*")
+    local = (Test-Path (Join-Path $ModelsDir ($mtFolder + "\config.json")))
+    hf    = (Test-HfCache ("models--*" + $mtFolder + "*"))
   }
   $result["qwen"] = @{
     local = (Test-Path (Join-Path $ModelsDir "Qwen3-ASR-1.7B\config.json"))
@@ -164,7 +175,7 @@ function Test-PortBusy([int]$port) {
   }
 }
 
-function Get-Analysis {
+function Get-Analysis([string]$mtModel = "") {
   $isWindowsOs = ($env:OS -eq "Windows_NT") -or ([System.Environment]::OSVersion.Platform -eq "Win32NT")
   $info = [ordered]@{
     isWindows = $isWindowsOs
@@ -174,7 +185,7 @@ function Get-Analysis {
     gpus      = @(Get-GpuList)
     cpu       = ""
     ramBytes  = 0
-    models    = Get-ModelInfo
+    models    = Get-ModelInfo $mtModel
     ports     = @{ nmt = (Test-PortBusy 8766); stt = (Test-PortBusy 8765) }
     torchMt   = $null
     torchQwen = $null
@@ -266,7 +277,7 @@ function Show-Analysis($info, $recommendation) {
   Write-Kv "PyTorch (.venv-qwen)" (Format-Torch $info.torchQwen)
 
   Write-Head "Modelle ($($info.models.dir))"
-  Write-Kv "NLLB-200-3.3B" (Format-ModelEntry $info.models.nllb)
+  Write-Kv $info.models.mtName (Format-ModelEntry $info.models.nllb)
   Write-Kv "Qwen3-ASR-1.7B" (Format-ModelEntry $info.models.qwen)
   Write-Kv "faster-whisper" (Format-ModelEntry $info.models.whisper)
   if ($info.models.freeBytes) { Write-Kv "Freier Platz" (Format-Gb $info.models.freeBytes) }
@@ -316,14 +327,16 @@ function Save-Config($config) {
 
 # --- Ablauf ------------------------------------------------------------------
 
-$analysis = Get-Analysis
-$recommendation = Get-Recommendation $analysis
 $config = Read-Config
+$mtModelChoice = if ($MtModel) { $MtModel } elseif ($config.mtModel) { [string]$config.mtModel } else { "" }
+$analysis = Get-Analysis $mtModelChoice
+$recommendation = Get-Recommendation $analysis
 
 $current = @{
   device      = if ($Device) { $Device } elseif ($config.device) { $config.device } else { $recommendation.device }
   sttBackend  = if ($SttBackend) { $SttBackend } elseif ($config.sttBackend) { $config.sttBackend } else { $recommendation.backend }
   language    = if ($Language) { $Language } elseif ($config.language) { $config.language } else { "" }
+  mtModel     = if ($MtModel) { $MtModel } elseif ($config.mtModel) { $config.mtModel } else { "" }
   modelsDir   = if ($ModelsDir) { $ModelsDir } elseif ($config.modelsDir) { $config.modelsDir } else { $ModelsDir }
   partialMs   = if ($config.partialMs) { [int]$config.partialMs } else { 700 }
   silenceMs   = if ($config.silenceMs) { [int]$config.silenceMs } else { 500 }
@@ -349,6 +362,7 @@ if ($Quick) {
       "-Device", $Device, "-SttBackend", $SttBackend, "-Language", $Language, "-ModelsDir", $ModelsDir,
       "-PartialMs", $current.partialMs, "-SilenceMs", $current.silenceMs
     )
+    if ($current.mtModel) { $startArgs += @("-MtModel", $current.mtModel) }
     if ($current.nemotronSpeakers) { $startArgs += "-NemotronSpeakers" }
     & powershell @startArgs
   }
@@ -356,8 +370,10 @@ if ($Quick) {
 }
 
 function Show-Summary {
+  $model = if ($current.mtModel) { $current.mtModel } else { "nllb-200-3.3B" }
   Write-Host ""
   Write-Host ("   Geraet: {0}   Backend: {1}   Sprache: {2}" -f $current.device, $current.sttBackend, ($(if ($current.language) { $current.language } else { "auto" }))) -ForegroundColor Green
+  Write-Host ("   Text-Modell: {0}" -f $model) -ForegroundColor Green
 }
 
 function Read-Answer([string]$prompt, [string]$fallback = "") {
@@ -371,7 +387,7 @@ function Read-Answer([string]$prompt, [string]$fallback = "") {
 }
 
 function Update-Analysis {
-  $script:analysis = Get-Analysis
+  $script:analysis = Get-Analysis $current.mtModel
   $script:recommendation = Get-Recommendation $analysis
 }
 
@@ -385,9 +401,10 @@ while ($running) {
   Write-Host "   [2] Geraet aendern       (auto / cuda / cpu)"
   Write-Host "   [3] STT-Backend aendern  (qwen3-asr / whisper / nemotron)"
   Write-Host "   [4] Gesprochene Sprache  (z.B. ja, ko, zh-CN, en)"
-  Write-Host "   [5] Modelle / PyTorch installieren oder reparieren"
-  Write-Host "   [6] Server beenden"
-  Write-Host "   [7] Analyse neu laden"
+  Write-Host "   [5] Text-Modell aendern  (NLLB-200-Groesse oder eigenes Repo)"
+  Write-Host "   [6] Modelle / PyTorch installieren oder reparieren"
+  Write-Host "   [7] Server beenden"
+  Write-Host "   [8] Analyse neu laden"
   Write-Host "   [0] Beenden"
 
   $choice = Read-Answer "Auswahl" "1"
@@ -401,6 +418,7 @@ while ($running) {
         "-PartialMs", "$($current.partialMs)", "-SilenceMs", "$($current.silenceMs)"
       )
       if ($current.language) { $arguments += @("-Language", $current.language) }
+      if ($current.mtModel) { $arguments += @("-MtModel", $current.mtModel) }
       if ($current.nemotronSpeakers) { $arguments += "-NemotronSpeakers" }
       & powershell @arguments
       $running = $false
@@ -445,6 +463,35 @@ while ($running) {
     }
     "5" {
       Write-Host ""
+      Write-Host "   Text-Modell (Uebersetzung von Chat und Untertiteln):"
+      Write-Host "   [1] facebook/nllb-200-3.3B           beste Qualitaet, ~7 GB VRAM"
+      Write-Host "   [2] facebook/nllb-200-1.3B           Mittelweg, ~3 GB VRAM"
+      Write-Host "   [3] facebook/nllb-200-distilled-600M schnell, ~2 GB VRAM / CPU-tauglich"
+      Write-Host "   [4] facebook/m2m100_418M             klein, braucht --language-scheme iso"
+      Write-Host "   [5] eigenes Hugging-Face-Repo oder lokaler Ordner"
+      $pick = Read-Answer "Modell" "1"
+      switch ($pick) {
+        "2" { $current.mtModel = "facebook/nllb-200-1.3B" }
+        "3" { $current.mtModel = "facebook/nllb-200-distilled-600M" }
+        "4" { $current.mtModel = "facebook/m2m100_418M" }
+        "5" {
+          $custom = Read-Answer "Repo oder Pfad (leer = Standard) " ""
+          $current.mtModel = $custom
+        }
+        default { $current.mtModel = "facebook/nllb-200-3.3B" }
+      }
+      if ($current.mtModel -eq "facebook/m2m100_418M") {
+        Write-Note "M2M-100 braucht im Server --language-scheme iso - siehe README (Abschnitt Modelle)." "Yellow"
+      }
+      $mtName = ($current.mtModel -split '[\\/]')[-1]
+      if (-not (Test-Path (Join-Path $current.modelsDir $mtName))) {
+        Write-Note "$mtName liegt noch nicht lokal - install-models.cmd -MtModel $($current.mtModel) laedt es herunter." "Yellow"
+      }
+      Save-Config $current
+      Update-Analysis
+    }
+    "6" {
+      Write-Host ""
       Write-Host "   PyTorch-Index:"
       Write-Host "   [1] automatisch (NVIDIA -> CUDA, sonst CPU)"
       Write-Host "   [2] CPU erzwingen"
@@ -452,7 +499,9 @@ while ($running) {
       Write-Host "   [4] AMD-Nightly (Windows)     -> rocm.nightlies.amd.com"
       $index = Read-Answer "Index" "1"
 
-      $installArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $root "install-models.ps1"), "-ModelsDir", $current.modelsDir)
+      $installArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $root "install-models.ps1"), "-ModelsDir", $current.modelsDir, "-NoMenu")
+      if ($current.mtModel) { $installArgs += @("-MtModel", $current.mtModel) }
+      if ($current.sttBackend -eq "whisper") { $installArgs += @("-WithWhisper", "-SkipQwen") }
       switch ($index) {
         "2" { $installArgs += "-Cpu" }
         "3" {
@@ -475,10 +524,10 @@ while ($running) {
       Update-Analysis
       Write-Note "Analyse aktualisiert." "Green"
     }
-    "6" {
+    "7" {
       & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "start.ps1") -Stop
     }
-    "7" {
+    "8" {
       Update-Analysis
       Show-Analysis $analysis $recommendation
     }

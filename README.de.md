@@ -66,6 +66,24 @@ start.cmd               # startet direkt mit der gespeicherten Auswahl (ohne Men
 start.cmd -Stop         # beendet beide Server wieder
 ```
 
+**Modell-Auswahl im Installer** – `install-models.cmd` fragt beim Start, was geladen werden soll
+(Enter = Standard):
+
+```text
+== Modell-Auswahl
+   [1] Standard     NLLB-200-3.3B + Qwen3-ASR-1.7B               (ca. 16 GB, empfohlen)
+   [2] Sparsam      NLLB-200-distilled-600M + Qwen3-ASR-0.6B      (ca. 4 GB)
+   [3] Nur Text     NLLB-200-3.3B                                 (ca. 13 GB)
+   [4] Nur Sprache  Qwen3-ASR-1.7B                                (ca. 3,5 GB)
+   [5] CPU-Set      NLLB-600M + faster-whisper large-v3-turbo      (ca. 4 GB)
+   [6] Eigene Auswahl (Text- und Sprachmodell einzeln)
+   [0] Nichts laden (nur Umgebungen und Pakete)
+```
+
+Für Automatik/Skripte: `-NoMenu` überspringt die Abfrage, `-DryRun` zeigt nur, welches Repo nach
+welchem Ordner käme (ohne Download, ohne Pakete). Einzelne Modelle gehen weiterhin direkt:
+`install-models.cmd -MtModel facebook/nllb-200-1.3B -SkipQwen`.
+
 **Analyse & Auswahlmenü (`setup.cmd`)** – gedacht für genau die Fälle, in denen die Hardware nicht
 eindeutig ist (AMD ohne ROCm-Torch, CPU-only, belegte Ports):
 
@@ -285,8 +303,14 @@ powershell -ExecutionPolicy Bypass -File server\start-all.ps1 -SttBackend nemotr
     -NemotronUrl http://127.0.0.1:8080
 ```
 
-Der Pfad zu den NLLB-Gewichten wird automatisch als `%USERPROFILE%\models\nllb-200-3.3B` gesucht und
-sonst über `-NllbPath` gesetzt. Weitere Schalter: `-WhisperModel`, `-QwenModel` (z. B. `Qwen/Qwen3-ASR-0.6B`),
+Der Pfad zu den NLLB-Gewichten wird automatisch als `%USERPROFILE%\models\<repo-name>` gesucht und
+sonst über `-NllbPath` gesetzt. Anderes Text-Modell beim Start:
+
+```powershell
+start.cmd -MtModel facebook/nllb-200-distilled-600M   # kleiner und schneller
+```
+
+Weitere Schalter: `-WhisperModel`, `-QwenModel` (z. B. `Qwen/Qwen3-ASR-0.6B`),
 `-QwenDeviceMap`, `-QwenDtype`, `-NemotronModel`.
 
 **Lizenz-Hinweis:** `facebook/nllb-200-3.3B` steht unter **CC-BY-NC-4.0** – privat und für nicht-kommerzielle

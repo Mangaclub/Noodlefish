@@ -29,8 +29,10 @@ No cloud, no account, no API key, nothing uploaded.
 1. **Python 3.11/3.12** with *Add python.exe to PATH*, and Firefox 128+.
 2. **Models + environments** - double-click:
    ```powershell
-   install-models.cmd        # ~17 GB: NLLB-200 (text) + Qwen3-ASR (speech)
+   install-models.cmd        # asks first: standard (16 GB), lean (4 GB) or CPU set
    ```
+   Enter = standard: NLLB-200-3.3B (text) + Qwen3-ASR-1.7B (speech). Other sizes, or only one of
+   the two, are one keypress away; `-DryRun` shows what would be downloaded.
 3. **Extension** - Firefox -> `about:debugging#/runtime/this-firefox` -> *Load Temporary Add-on...* -> `extension/manifest.json`.
 
 ## Start

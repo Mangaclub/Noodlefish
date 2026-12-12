@@ -4,6 +4,7 @@ Wird von install-models.ps1 aufgerufen, laesst sich aber auch einzeln starten:
 
     python download_models.py --all --models-dir "%USERPROFILE%\\models"
     python download_models.py --nllb
+    python download_models.py --nllb --nllb-repo facebook/nllb-200-distilled-600M
     python download_models.py --qwen --qwen-repo Qwen/Qwen3-ASR-0.6B
     python download_models.py --whisper --whisper-model large-v3-turbo
 
@@ -32,6 +33,19 @@ def target_dir(models_dir: Path, name: str) -> Path:
     return path
 
 
+def repo_dir_name(repo: str) -> str:
+    """Ordnername fuer ein Modell: letztes Pfad- oder Repo-Segment.
+
+    ``facebook/nllb-200-3.3B`` -> ``nllb-200-3.3B`` (wie bisher),
+    ``Qwen/Qwen3-ASR-0.6B`` -> ``Qwen3-ASR-0.6B``.
+    """
+    cleaned = str(repo).strip().replace("\\", "/").rstrip("/")
+    if "/" in cleaned:
+        cleaned = cleaned.rsplit("/", 1)[-1]
+    safe = "".join(ch if ch.isalnum() or ch in "._-" else "-" for ch in cleaned)
+    return safe or "model"
+
+
 def snapshot(repo_id: str, destination: Path) -> Path:
     try:
         from huggingface_hub import snapshot_download
@@ -48,14 +62,13 @@ def snapshot(repo_id: str, destination: Path) -> Path:
 
 
 def download_nllb(models_dir: Path, repo_id: str = "facebook/nllb-200-3.3B") -> Path:
-    log("[NMT] NLLB-200 (Text zu Text)")
-    return snapshot(repo_id, target_dir(models_dir, "nllb-200-3.3B"))
+    log(f"[NMT] Text-zu-Text-Modell ({repo_id})")
+    return snapshot(repo_id, target_dir(models_dir, repo_dir_name(repo_id)))
 
 
 def download_qwen(models_dir: Path, repo_id: str = "Qwen/Qwen3-ASR-1.7B") -> Path:
-    name = repo_id.split("/")[-1]
     log(f"[STT] Qwen3-ASR ({repo_id})")
-    return snapshot(repo_id, target_dir(models_dir, name))
+    return snapshot(repo_id, target_dir(models_dir, repo_dir_name(repo_id)))
 
 
 def download_whisper(models_dir: Path, model: str = "large-v3-turbo") -> Path:
@@ -76,11 +89,17 @@ def download_whisper(models_dir: Path, model: str = "large-v3-turbo") -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Laedt die lokalen Modelle fuer den Uebersetzer.")
     parser.add_argument("--models-dir", default=str(DEFAULT_MODELS_DIR))
-    parser.add_argument("--nllb", action="store_true", help="NLLB-200-3.3B laden")
+    parser.add_argument("--nllb", action="store_true", help="Text-zu-Text-Modell laden")
     parser.add_argument("--qwen", action="store_true", help="Qwen3-ASR laden")
     parser.add_argument("--whisper", action="store_true", help="faster-whisper laden")
     parser.add_argument("--all", action="store_true", help="alle Modelle laden")
-    parser.add_argument("--nllb-repo", default="facebook/nllb-200-3.3B")
+    parser.add_argument(
+        "--nllb-repo",
+        "--mt-repo",
+        dest="nllb_repo",
+        default="facebook/nllb-200-3.3B",
+        help="HF-Repo des Uebersetzungsmodells (NLLB, M2M-100, ...)",
+    )
     parser.add_argument("--qwen-repo", default="Qwen/Qwen3-ASR-1.7B")
     parser.add_argument("--whisper-model", default="large-v3-turbo")
     args = parser.parse_args(argv)

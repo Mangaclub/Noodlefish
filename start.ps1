@@ -16,6 +16,7 @@ param(
   [string]$Language = "",
   [string]$ModelsDir = "",
   [string]$ConfigPath = "",
+  [string]$MtModel = "",
   [switch]$NemotronSpeakers,
   [int]$PartialMs = 700,
   [int]$SilenceMs = 500,
@@ -39,6 +40,7 @@ if (Test-Path $ConfigPath) {
     if (-not $PSBoundParameters.ContainsKey("SttBackend") -and $stored.sttBackend -and @("qwen3-asr", "whisper", "nemotron") -contains $stored.sttBackend) { $SttBackend = $stored.sttBackend }
     if (-not $PSBoundParameters.ContainsKey("Language") -and $stored.language) { $Language = [string]$stored.language }
     if (-not $PSBoundParameters.ContainsKey("ModelsDir") -and $stored.modelsDir) { $ModelsDir = [string]$stored.modelsDir }
+    if (-not $PSBoundParameters.ContainsKey("MtModel") -and $stored.mtModel) { $MtModel = [string]$stored.mtModel }
     if (-not $PSBoundParameters.ContainsKey("PartialMs") -and $stored.partialMs) { $PartialMs = [int]$stored.partialMs }
     if (-not $PSBoundParameters.ContainsKey("SilenceMs") -and $stored.silenceMs) { $SilenceMs = [int]$stored.silenceMs }
     if (-not $PSBoundParameters.ContainsKey("NemotronSpeakers") -and $stored.nemotronSpeakers) { $NemotronSpeakers = [switch]$true }
@@ -86,11 +88,18 @@ $mtPython = Join-Path $server ".venv\Scripts\python.exe"
 $qwenPython = Join-Path $server ".venv-qwen\Scripts\python.exe"
 $sttPython = if ($SttBackend -eq "qwen3-asr") { $qwenPython } else { $mtPython }
 
+# Name des Uebersetzungsmodells: letztes Repo- oder Pfadsegment.
+$mtName = if ($MtModel) {
+  $candidate = $MtModel.TrimEnd('/', '\')
+  if ($candidate -match '[\\/]') { $candidate = ($candidate -split '[\\/]')[-1] }
+  $candidate
+} else { "nllb-200-3.3B" }
+
 $problems = @()
 if (-not $NoTranslate) {
   if (-not (Test-Path $mtPython)) { $problems += "Uebersetzungsumgebung fehlt (server\.venv)" }
-  elseif (-not (Test-Path (Join-Path $ModelsDir "nllb-200-3.3B"))) {
-    Write-Warn "NLLB-Modell nicht lokal - wird beim ersten Start aus dem Netz geladen"
+  elseif (-not (Test-Path (Join-Path $ModelsDir $mtName)) -and -not (Test-Path $MtModel)) {
+    Write-Warn "$mtName nicht lokal - wird beim ersten Start aus dem Netz geladen"
   }
 }
 if (-not $NoSubs) {
@@ -115,6 +124,7 @@ if ($problems.Count -gt 0) {
 
 Write-Step "Server starten"
 Write-Host "   Uebersetzung: $(if ($NoTranslate) { 'aus' } else { 'NMT-Server auf Port 8766' })"
+Write-Host "   Text-Modell:  $mtName"
 Write-Host "   Untertitel:   $(if ($NoSubs) { 'aus' } else { "STT-Server auf Port 8765 (Backend: $SttBackend)" })"
 Write-Host "   Geraet:       $Device (auto = CUDA oder ROCm, sonst CPU)"
 Write-Host "   Modelle:      $ModelsDir"
@@ -131,6 +141,7 @@ $args = @(
   "-SilenceMs", "$SilenceMs"
 )
 if ($Language) { $args += @("-Language", $Language) }
+if ($MtModel) { $args += @("-ModelRepo", $MtModel) }
 if ($NemotronSpeakers) { $args += "-NemotronSpeakers" }
 if ($NoSubs) { $args += "-NoSubs" }
 if ($NoTranslate) { $args += "-NoTranslate" }

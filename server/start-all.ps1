@@ -47,6 +47,15 @@ function Resolve-LocalModel([string]$repoOrPath, [string]$folderName) {
   return $repoOrPath
 }
 
+# Ordnername eines Modells: letztes Repo- bzw. Pfadsegment.
+function Get-ModelDirName([string]$repo) {
+  if (-not $repo) { return "nllb-200-3.3B" }
+  $name = $repo.TrimEnd('/', '\')
+  if ($name -match '[\\/]') { $name = ($name -split '[\\/]')[-1] }
+  if (-not $name) { return "nllb-200-3.3B" }
+  return $name
+}
+
 function Get-VenvPython([string]$venvName, [string]$hint) {
   $path = Join-Path $server "$venvName\Scripts\python.exe"
   if (-not (Test-Path $path)) {
@@ -78,8 +87,11 @@ function Format-Arg([string]$value) {
 
 # --- Uebersetzung (NMT) ------------------------------------------------------
 if (-not $NoTranslate) {
-  if (-not $NllbPath) { $NllbPath = Join-Path $ModelsDir "nllb-200-3.3B" }
-  $modelArg = if (Test-Path $NllbPath) { $NllbPath } else { $ModelRepo }
+  if ($NllbPath) {
+    $modelArg = Resolve-LocalModel $NllbPath (Get-ModelDirName $NllbPath)
+  } else {
+    $modelArg = Resolve-LocalModel $ModelRepo (Get-ModelDirName $ModelRepo)
+  }
 
   $mtPython = Get-VenvPython ".venv" "zuerst 'python -m venv .venv' und requirements-mt.txt installieren."
   $mtGpu = Test-Gpu $mtPython

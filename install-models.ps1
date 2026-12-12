@@ -18,6 +18,9 @@
 #   -WithWhisper        faster-whisper zusaetzlich laden (Standard: nur NLLB + Qwen3-ASR)
 #   -QwenModel          Alternatives Qwen-Repo (z. B. Qwen/Qwen3-ASR-0.6B)
 #   -WhisperModel       faster-whisper-Modell (Standard: large-v3-turbo)
+#   -MtModel            Alternatives Text-Modell (z. B. facebook/nllb-200-distilled-600M)
+#   -NoMenu             Kein Auswahlmenue (fuer Automatik / setup.cmd)
+#   -DryRun             Nur zeigen, was geladen wuerde - nichts installieren/laden
 param(
   [string]$ModelsDir = "",
   [switch]$Cpu,
@@ -31,7 +34,10 @@ param(
   [switch]$SkipWhisper,
   [switch]$WithWhisper,
   [string]$QwenModel = "Qwen/Qwen3-ASR-1.7B",
-  [string]$WhisperModel = "large-v3-turbo"
+  [string]$WhisperModel = "large-v3-turbo",
+  [string]$MtModel = "",
+  [switch]$NoMenu,
+  [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
@@ -89,6 +95,104 @@ function Ensure-Venv([string]$path, $launcher) {
 
 Write-Host "Noodlefish - Modell-Installer" -ForegroundColor White
 Write-Host "Zielordner Modelle: $ModelsDir"
+
+# --- Modell-Auswahl ----------------------------------------------------------
+
+# Bekannte, gut funktionierende Modelle. Reihenfolge = Menue-Reihenfolge.
+$mtOptions = [ordered]@{
+  "1" = @("facebook/nllb-200-3.3B",        "beste Qualitaet, ca. 13 GB")
+  "2" = @("facebook/nllb-200-1.3B",        "Mittelweg, ca. 5 GB")
+  "3" = @("facebook/nllb-200-distilled-600M", "schnell, ca. 2,4 GB, auch CPU")
+  "4" = @("facebook/m2m100_418M",          "sehr klein, ca. 2 GB, rund 100 Sprachen")
+}
+$speechOptions = [ordered]@{
+  "1" = @("qwen", "Qwen/Qwen3-ASR-1.7B", "beste Qualitaet, ca. 3,5 GB")
+  "2" = @("qwen", "Qwen/Qwen3-ASR-0.6B", "schnell, ca. 1,3 GB")
+  "3" = @("whisper", "large-v3-turbo",   "CPU-freundlich (int8), ca. 1,6 GB")
+}
+
+function Read-MenuAnswer([string]$prompt, [string]$fallback) {
+  try { $answer = Read-Host ("   " + $prompt) } catch { return $fallback }
+  if (-not $answer) { return $fallback }
+  return $answer.Trim()
+}
+
+function Show-TextOptions {
+  Write-Host "   Text-Modell (Chat-Uebersetzung):"
+  foreach ($key in $mtOptions.Keys) {
+    Write-Host ("     [{0}] {1,-32} {2}" -f $key, $mtOptions[$key][0], $mtOptions[$key][1])
+  }
+  Write-Host "     [0] keins"
+}
+
+function Show-SpeechOptions {
+  Write-Host "   Sprachmodell (Untertitel):"
+  foreach ($key in $speechOptions.Keys) {
+    Write-Host ("     [{0}] {1,-24} {2}" -f $key, $speechOptions[$key][1], $speechOptions[$key][2])
+  }
+  Write-Host "     [0] keins"
+}
+
+$explicitModelChoice = $PSBoundParameters.ContainsKey("SkipNllb") -or
+  $PSBoundParameters.ContainsKey("SkipQwen") -or
+  $PSBoundParameters.ContainsKey("SkipWhisper") -or
+  $PSBoundParameters.ContainsKey("WithWhisper") -or
+  $PSBoundParameters.ContainsKey("MtModel") -or
+  $PSBoundParameters.ContainsKey("QwenModel") -or
+  $PSBoundParameters.ContainsKey("WhisperModel")
+
+if ($DryRun) { $SkipDeps = $true }
+
+if (-not $NoMenu -and -not $explicitModelChoice) {
+  Write-Step "Modell-Auswahl"
+  Write-Host "   [1] Standard     NLLB-200-3.3B + Qwen3-ASR-1.7B               (ca. 16 GB, empfohlen)"
+  Write-Host "   [2] Sparsam      NLLB-200-distilled-600M + Qwen3-ASR-0.6B      (ca. 4 GB)"
+  Write-Host "   [3] Nur Text     NLLB-200-3.3B                                 (ca. 13 GB)"
+  Write-Host "   [4] Nur Sprache  Qwen3-ASR-1.7B                                (ca. 3,5 GB)"
+  Write-Host "   [5] CPU-Set      NLLB-600M + faster-whisper large-v3-turbo      (ca. 4 GB)"
+  Write-Host "   [6] Eigene Auswahl (Text- und Sprachmodell einzeln)"
+  Write-Host "   [0] Nichts laden (nur Umgebungen und Pakete)"
+  $pick = Read-MenuAnswer "Auswahl" "1"
+  switch ($pick) {
+    "0" { $SkipNllb = $true; $SkipQwen = $true; $SkipWhisper = $true }
+    "2" { $MtModel = $mtOptions["3"][0]; $QwenModel = $speechOptions["2"][1]; $SkipWhisper = $true }
+    "3" { $MtModel = $mtOptions["1"][0]; $SkipQwen = $true; $SkipWhisper = $true }
+    "4" { $SkipNllb = $true; $QwenModel = $speechOptions["1"][1]; $SkipWhisper = $true }
+    "5" { $MtModel = $mtOptions["3"][0]; $SkipQwen = $true; $WithWhisper = $true; $WhisperModel = $speechOptions["3"][1] }
+    "6" {
+      Write-Host ""
+      Show-TextOptions
+      $text = Read-MenuAnswer "Text-Modell" "1"
+      if ($text -eq "0") {
+        $SkipNllb = $true
+      } elseif ($mtOptions.Contains($text)) {
+        $MtModel = $mtOptions[$text][0]
+      } else {
+        $custom = Read-MenuAnswer "eigenes HF-Repo oder lokaler Pfad" ""
+        if ($custom) { $MtModel = $custom }
+      }
+      Write-Host ""
+      Show-SpeechOptions
+      $speech = Read-MenuAnswer "Sprachmodell" "1"
+      if ($speech -eq "0") {
+        $SkipQwen = $true; $SkipWhisper = $true
+      } elseif ($speechOptions.Contains($speech)) {
+        if ($speechOptions[$speech][0] -eq "whisper") {
+          $SkipQwen = $true; $WithWhisper = $true; $WhisperModel = $speechOptions[$speech][1]
+        } else {
+          $QwenModel = $speechOptions[$speech][1]; $SkipWhisper = $true
+        }
+      }
+    }
+    default { $MtModel = $mtOptions["1"][0]; $QwenModel = $speechOptions["1"][1]; $SkipWhisper = $true }
+  }
+  $textLabel = if ($SkipNllb) { "keins" } else { ($MtModel -split '[\\/]')[-1] }
+  $speechLabel = if ($SkipQwen -and -not $WithWhisper) { "keins" } elseif ($WithWhisper) { "faster-whisper $WhisperModel" } else { ($QwenModel -split "[/]")[-1] }
+  Write-Ok "Auswahl: Text=$textLabel, Sprache=$speechLabel"
+  if ($MtModel -eq "facebook/m2m100_418M") {
+    Write-Warn "M2M-100 braucht beim Serverstart --language-scheme iso (siehe README)."
+  }
+}
 
 $launcher = Get-PythonLauncher
 if (-not $launcher) {
@@ -197,12 +301,32 @@ New-Item -ItemType Directory -Force -Path $ModelsDir | Out-Null
 $failed = $false
 $models = Join-Path $server "download_models.py"
 
+$mtName = if ($MtModel) { ($MtModel.TrimEnd('/', '\') -split '[\\/]')[-1] } else { "nllb-200-3.3B" }
+$mtRepo = if ($MtModel) { $MtModel } else { "facebook/nllb-200-3.3B" }
+
+if ($DryRun) {
+  Write-Step "Vorschau (kein Download, keine Installation)"
+  if (-not $SkipNllb) { Write-Ok "Text:    $mtRepo -> $ModelsDir\$mtName" } else { Write-Warn "Text:    uebersprungen" }
+  if (-not $SkipQwen) {
+    $qwenName = ($QwenModel -split "[/]")[-1]
+    Write-Ok "Sprache: $QwenModel -> $ModelsDir\$qwenName"
+  } elseif (-not $WithWhisper) {
+    Write-Warn "Sprache: uebersprungen"
+  }
+  if ($WithWhisper -and -not $SkipWhisper) {
+    Write-Ok "Sprache: faster-whisper $WhisperModel -> $ModelsDir\faster-whisper-$WhisperModel"
+  }
+  Write-Host ""
+  Write-Host "Nur Vorschau (-DryRun) - es wurde nichts geladen." -ForegroundColor Gray
+  exit 0
+}
+
 if (-not $SkipNllb) {
-  Write-Step "Modell: NLLB-200-3.3B (Text zu Text, ca. 13 GB)"
+  Write-Step "Modell: $mtName (Text zu Text)"
   if (-not (Test-Path $mtPython)) {
     Write-Err "uebersprungen - server\.venv fehlt"
   } else {
-    & $mtPython $models --nllb --models-dir $ModelsDir
+    & $mtPython $models --nllb --nllb-repo $mtRepo --models-dir $ModelsDir
     if ($LASTEXITCODE -ne 0) { Write-Err "Download fehlgeschlagen (Code $LASTEXITCODE)"; $failed = $true }
   }
 }
@@ -230,12 +354,21 @@ if ($WithWhisper -and -not $SkipWhisper) {
 # --- Abschluss ---------------------------------------------------------------
 
 Write-Step "Pruefung"
-$checks = @(
-  @{ Name = "NMT-Umgebung"; Path = $mtPython; Model = $false },
-  @{ Name = "Qwen-Umgebung"; Path = $qwenPython; Model = $false },
-  @{ Name = "NLLB-200-3.3B"; Path = (Join-Path $ModelsDir "nllb-200-3.3B\config.json"); Model = $true },
-  @{ Name = $(Split-Path -Leaf $QwenModel); Path = (Join-Path $ModelsDir ((Split-Path -Leaf $QwenModel) + "\config.json")); Model = $true }
-)
+$checks = @()
+if (-not $DryRun) {
+  $checks += @{ Name = "NMT-Umgebung"; Path = $mtPython; Model = $false }
+  if (-not $SkipQwen) { $checks += @{ Name = "Qwen-Umgebung"; Path = $qwenPython; Model = $false } }
+}
+if (-not $SkipNllb) {
+  $checks += @{ Name = $mtName; Path = (Join-Path $ModelsDir ($mtName + "\config.json")); Model = $true }
+}
+if (-not $SkipQwen) {
+  $qwenName = ($QwenModel -split "[/]")[-1]
+  $checks += @{ Name = $qwenName; Path = (Join-Path $ModelsDir ($qwenName + "\config.json")); Model = $true }
+}
+if ($WithWhisper -and -not $SkipWhisper) {
+  $checks += @{ Name = "faster-whisper $WhisperModel"; Path = (Join-Path $ModelsDir ("faster-whisper-$WhisperModel\model.bin")); Model = $true }
+}
 $missing = 0
 foreach ($check in $checks) {
   if (Test-Path $check.Path) {
