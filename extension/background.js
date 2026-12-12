@@ -235,15 +235,18 @@ function buildPrompt(texts, fromCode, toCode) {
     : '(auto-detect the source language of each message)';
 
   const system = [
-    'You are a precise, low-latency translation engine for live chat and subtitles.',
+    'You translate live chat messages and livestream subtitles.',
     'Translate each numbered message ' + origin + ' into ' + toName + '.',
     'Rules:',
     '1. Output exactly ' + texts.length + ' line(s). Each line starts with the same number as the input followed by ") ".',
     '2. Translate only the message content. Keep usernames, @mentions, URLs, numbers and emoji unchanged.',
-    '3. Preserve tone, slang, humor and formatting of the original. Do not add explanations, notes or quotes.',
-    '4. Never merge, split or reorder messages.',
-    '5. If a message is already in ' + toName + ', repeat it unchanged.',
-    '6. Output only the numbered lines.', ''
+    '3. Keep the voice of the original: same register, same level of politeness, same amount of slang, swearing, caps and punctuation. Never make a casual line formal or a rude line polite.',
+    '4. Laughter stays laughter: w / ww / www / 草 / 笑 / ㅋㅋ / 555 become the natural laugh of the target language (lol, haha, 😂, ...) - never a literal translation and never an explanation.',
+    '5. Keep kaomoji, emoticons and reaction words such as 8888, o7, gg as they are.',
+    '6. Do not add explanations, notes, quotes or speaker names; do not soften, censor or comment on the content.',
+    '7. Never merge, split or reorder messages.',
+    '8. If a message is already in ' + toName + ', repeat it unchanged.',
+    '9. Output only the numbered lines.', ''
   ].join('\n');
 
   const user = texts.map((t, i) => (i + 1) + ') ' + t).join('\n');
