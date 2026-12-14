@@ -82,6 +82,7 @@ usage) is skipped entirely; only the STT server starts. `start.cmd -NoTranslate`
 manual override, and `-NoTranslate:$false` forces the NMT server back on.
 
 `setup.ps1 -Analyze` prints only the analysis, `-Quick` adopts the recommendation without asking.
+Every submenu has a `[0] Back` entry that returns to the main menu without changing anything.
 
 ### Starter (`start.cmd` / `start.ps1` / `server\start-all.ps1`)
 

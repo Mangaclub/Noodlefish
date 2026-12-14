@@ -430,41 +430,48 @@ while ($running) {
     }
     "2" {
       Write-Host ""
-      Write-Host "   [1] auto (empfohlen)   [2] cuda   [3] cpu"
+      Write-Host "   [1] auto (empfohlen)   [2] cuda   [3] cpu   [0] Zurueck"
       $pick = Read-Answer "Geraet" "1"
-      if ($pick -eq "2") { $current.device = "cuda" }
-      elseif ($pick -eq "3") { $current.device = "cpu" }
-      else { $current.device = "auto" }
-      Save-Config $current
+      if ($pick -ne "0") {
+        if ($pick -eq "2") { $current.device = "cuda" }
+        elseif ($pick -eq "3") { $current.device = "cpu" }
+        else { $current.device = "auto" }
+        Save-Config $current
+      }
     }
     "3" {
       Write-Host ""
-      Write-Host "   [1] qwen3-asr (beste Qualitaet, PyTorch)   [2] whisper (CTranslate2)   [3] nemotron (externe URL)"
+      Write-Host "   [1] qwen3-asr (beste Qualitaet, PyTorch)   [2] whisper (CTranslate2)   [3] nemotron (externe URL)   [0] Zurueck"
       $pick = Read-Answer "Backend" "1"
-      if ($pick -eq "2") { $current.sttBackend = "whisper" }
-      elseif ($pick -eq "3") { $current.sttBackend = "nemotron" }
-      else { $current.sttBackend = "qwen3-asr" }
-      if ($current.sttBackend -eq "whisper" -and $analysis.torchQwen -and $analysis.torchQwen.hip) {
-        Write-Note "Hinweis: faster-whisper nutzt kein ROCm - laeuft dann auf der CPU." "Yellow"
-      }
-      if ($current.sttBackend -eq "nemotron") {
-        Write-Note "Nemotron braucht einen eigenen Server (NeMo-Speech.cpp/vLLM) auf Port 8080." "Yellow"
-        $speak = Read-Answer "Sprecherfarben aktivieren? (j/n)" "n"
-        $current.nemotronSpeakers = ($speak -match "^(j|ja|y|yes|1)$")
-        if ($current.nemotronSpeakers) {
-          Write-Note "Aktiv: Nemotron liefert Sprecher-Tags, Farben 1-6 stellst du in der Erweiterung ein." "Green"
+      if ($pick -ne "0") {
+        if ($pick -eq "2") { $current.sttBackend = "whisper" }
+        elseif ($pick -eq "3") { $current.sttBackend = "nemotron" }
+        else { $current.sttBackend = "qwen3-asr" }
+        if ($current.sttBackend -eq "whisper" -and $analysis.torchQwen -and $analysis.torchQwen.hip) {
+          Write-Note "Hinweis: faster-whisper nutzt kein ROCm - laeuft dann auf der CPU." "Yellow"
         }
-      } else {
-        $current.nemotronSpeakers = $false
+        if ($current.sttBackend -eq "nemotron") {
+          Write-Note "Nemotron braucht einen eigenen Server (NeMo-Speech.cpp/vLLM) auf Port 8080." "Yellow"
+          $speak = Read-Answer "Sprecherfarben aktivieren? (j/n)" "n"
+          $current.nemotronSpeakers = ($speak -match "^(j|ja|y|yes|1)$")
+          if ($current.nemotronSpeakers) {
+            Write-Note "Aktiv: Nemotron liefert Sprecher-Tags, Farben 1-6 stellst du in der Erweiterung ein." "Green"
+          }
+        } else {
+          $current.nemotronSpeakers = $false
+        }
+        Save-Config $current
       }
-      Save-Config $current
     }
     "4" {
       Write-Host ""
       Write-Host "   Beispiele: ja (Japanisch), ko, zh-CN, en, de, es, pt, ru - leer = automatisch"
-      $pick = Read-Answer "Sprachcode (Enter = automatisch)"
-      $current.language = if ($pick) { $pick } else { "" }
-      Save-Config $current
+      Write-Host "   [0] Zurueck (unveraendert)"
+      $pick = Read-Answer "Sprachcode (Enter = automatisch, 0 = zurueck)"
+      if ($pick -ne "0") {
+        $current.language = if ($pick) { $pick } else { "" }
+        Save-Config $current
+      }
     }
     "5" {
       Write-Host ""
@@ -474,40 +481,46 @@ while ($running) {
       Write-Host "   [3] facebook/nllb-200-distilled-600M schnell, ~2 GB VRAM / CPU-tauglich"
       Write-Host "   [4] facebook/m2m100_418M             klein, braucht --language-scheme iso"
       Write-Host "   [5] eigenes Hugging-Face-Repo oder lokaler Ordner"
+      Write-Host "   [0] Zurueck"
       $pick = Read-Answer "Modell" "1"
-      switch ($pick) {
-        "2" { $current.mtModel = "facebook/nllb-200-1.3B" }
-        "3" { $current.mtModel = "facebook/nllb-200-distilled-600M" }
-        "4" { $current.mtModel = "facebook/m2m100_418M" }
-        "5" {
-          $custom = Read-Answer "Repo oder Pfad (leer = Standard) " ""
-          $current.mtModel = $custom
+      if ($pick -ne "0") {
+        switch ($pick) {
+          "2" { $current.mtModel = "facebook/nllb-200-1.3B" }
+          "3" { $current.mtModel = "facebook/nllb-200-distilled-600M" }
+          "4" { $current.mtModel = "facebook/m2m100_418M" }
+          "5" {
+            $custom = Read-Answer "Repo oder Pfad (leer = Standard) " ""
+            $current.mtModel = $custom
+          }
+          default { $current.mtModel = "facebook/nllb-200-3.3B" }
         }
-        default { $current.mtModel = "facebook/nllb-200-3.3B" }
+        if ($current.mtModel -eq "facebook/m2m100_418M") {
+          Write-Note "M2M-100 braucht im Server --language-scheme iso - siehe README (Abschnitt Modelle)." "Yellow"
+        }
+        $mtName = ($current.mtModel -split '[\\/]')[-1]
+        if (-not (Test-Path (Join-Path $current.modelsDir $mtName))) {
+          Write-Note "$mtName liegt noch nicht lokal - install-models.cmd -MtModel $($current.mtModel) laedt es herunter." "Yellow"
+        }
+        Save-Config $current
+        Update-Analysis
       }
-      if ($current.mtModel -eq "facebook/m2m100_418M") {
-        Write-Note "M2M-100 braucht im Server --language-scheme iso - siehe README (Abschnitt Modelle)." "Yellow"
-      }
-      $mtName = ($current.mtModel -split '[\\/]')[-1]
-      if (-not (Test-Path (Join-Path $current.modelsDir $mtName))) {
-        Write-Note "$mtName liegt noch nicht lokal - install-models.cmd -MtModel $($current.mtModel) laedt es herunter." "Yellow"
-      }
-      Save-Config $current
-      Update-Analysis
     }
     "6" {
       Write-Host ""
       Write-Host "   Womit soll der Chat-Text uebersetzt werden?"
       Write-Host "   [1] NMT-Server (NLLB) - laeuft lokal, wird beim Start mitgestartet (Standard)"
       Write-Host "   [2] Ollama / llama.cpp / LM Studio - eigener Server, NMT-Server bleibt aus"
+      Write-Host "   [0] Zurueck"
       $pick = Read-Answer "Uebersetzung" "1"
-      $current.useNmt = ($pick -ne "2")
-      if ($current.useNmt) {
-        Write-Note "NMT-Server wird beim Start gestartet." "Green"
-      } else {
-        Write-Note "NMT-Server wird beim Start NICHT gestartet. In der Erweiterung: Einstellungen -> Schnittstelle -> Ollama (oder OpenAI-kompatibel)." "Green"
+      if ($pick -ne "0") {
+        $current.useNmt = ($pick -ne "2")
+        if ($current.useNmt) {
+          Write-Note "NMT-Server wird beim Start gestartet." "Green"
+        } else {
+          Write-Note "NMT-Server wird beim Start NICHT gestartet. In der Erweiterung: Einstellungen -> Schnittstelle -> Ollama (oder OpenAI-kompatibel)." "Green"
+        }
+        Save-Config $current
       }
-      Save-Config $current
     }
     "7" {
       Write-Host ""
@@ -516,7 +529,9 @@ while ($running) {
       Write-Host "   [2] CPU erzwingen"
       Write-Host "   [3] ROCm (Linux/WSL2)         -> pytorch.org/whl/rocm7.0"
       Write-Host "   [4] AMD-Nightly (Windows)     -> rocm.nightlies.amd.com"
+      Write-Host "   [0] Zurueck"
       $index = Read-Answer "Index" "1"
+      if ($index -eq "0") { } else {
 
       $installArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $root "install-models.ps1"), "-ModelsDir", $current.modelsDir, "-NoMenu")
       if ($current.mtModel) { $installArgs += @("-MtModel", $current.mtModel) }
@@ -542,6 +557,7 @@ while ($running) {
       & powershell @installArgs
       Update-Analysis
       Write-Note "Analyse aktualisiert." "Green"
+      }
     }
     "8" {
       & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "start.ps1") -Stop
