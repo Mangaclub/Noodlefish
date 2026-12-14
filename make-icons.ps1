@@ -1,4 +1,4 @@
-﻿# Erzeugt die Erweiterungs-Icons aus logo.png.
+# Erzeugt die Erweiterungs-Icons aus logo.png.
 #
 # Warum nicht einfach logo.png kopieren: das Logo ist ein 1254-px-Bild mit
 # weissem Hintergrund und Wortmarke. Als Toolbar-Icon braucht es (a) die

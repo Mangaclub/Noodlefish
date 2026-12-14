@@ -298,7 +298,7 @@ Cache (`%USERPROFILE%\.cache\huggingface`) haben will, lädt die Dateien einmal 
 und übergibt den Pfad:
 
 ```powershell
-.\.venv\Scripts\python mt_server.py --model C:\Users\Muki\models\nllb-200-3.3B --device cuda --dtype float16
+.\.venv\Scripts\python mt_server.py --model C:\models\nllb-200-3.3B --device cuda --dtype float16
 ```
 
 Beim Laden wird auf float16 umgerechnet (~6,6 GB VRAM), die Dateien auf der Platte bleiben fp32.
@@ -729,3 +729,9 @@ Leere Zeilen werden positionsgetreu durchgereicht, nicht an das Modell geschickt
 * **Backend-Auswahl ist statisch**: Das Backend wird beim Start des STT-Servers festgelegt (`--backend`); ein Wechsel erfordert einen Neustart.
 * **Nur Firefox**: Manifest V3 mit Event-Page (`background.scripts`). Chromium erfordert einen Service-Worker-Port.
 * **Kein TTS**: Es wird nur Text eingeblendet, keine Sprachausgabe.
+
+---
+
+## KI-Hinweis
+
+Diese Erweiterung wurde zu 100 % von DeepSeek AI geschrieben.

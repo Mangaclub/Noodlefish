@@ -300,7 +300,7 @@ it in the cache (`%USERPROFILE%\.cache\huggingface`), download the files once in
 and pass the path:
 
 ```powershell
-.\.venv\Scripts\python mt_server.py --model C:\Users\Muki\models\nllb-200-3.3B --device cuda --dtype float16
+.\.venv\Scripts\python mt_server.py --model C:\models\nllb-200-3.3B --device cuda --dtype float16
 ```
 
 On load they are converted to float16 (~6.6 GB VRAM); the files on disk stay fp32.
@@ -732,3 +732,9 @@ Empty lines are passed through in place, not sent to the model and not counted a
 * **Backend choice is static**: the backend is fixed when the STT server starts (`--backend`); changing it requires a restart.
 * **Firefox only**: Manifest V3 with event page (`background.scripts`). Chromium requires a service-worker port.
 * **No TTS**: text is displayed only, there is no speech output.
+
+---
+
+## AI disclosure
+
+This extension was written 100% by DeepSeek AI.

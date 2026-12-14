@@ -1,12 +1,12 @@
 # Signiert die Erweiterung bei addons.mozilla.org (AMO).
 #
 #   sign-extension.cmd                     unlisted: sofort signiert, selbst verteilen
-#   sign-extension.cmd -Channel listed      öffentliche AMO-Seite (Review nötig)
+#   sign-extension.cmd -Channel listed      oeffentliche AMO-Seite (Review noetig)
 #
-# API-Schlüssel: https://addons.mozilla.org/developers/addon/api/key/
+# API-Schluessel: https://addons.mozilla.org/developers/addon/api/key/
 # Entweder vorher als Umgebungsvariablen setzen
 #   $env:WEB_EXT_API_KEY = "..."; $env:WEB_EXT_API_SECRET = "..."
-# oder das Skript fragt verdeckt danach. Die Schlüssel werden nirgends gespeichert.
+# oder das Skript fragt verdeckt danach. Die Schluessel werden nirgends gespeichert.
 #
 # Ergebnis: web-ext-artifacts\noodlefish-<version>.xpi (von Mozilla signiert,
 # in jedem Firefox installierbar - auch in der Release-Version).
@@ -55,21 +55,21 @@ if (-not $env:WEB_EXT_API_KEY) { $env:WEB_EXT_API_KEY = Read-Secret "AMO API-Key
 if (-not $env:WEB_EXT_API_SECRET) { $env:WEB_EXT_API_SECRET = Read-Secret "AMO API-Secret (64 Hex-Zeichen)" }
 $env:WEB_EXT_API_KEY = Clean-Credential $env:WEB_EXT_API_KEY
 $env:WEB_EXT_API_SECRET = Clean-Credential $env:WEB_EXT_API_SECRET
-if (-not $env:WEB_EXT_API_KEY -or -not $env:WEB_EXT_API_SECRET) { throw "AMO-Schlüssel fehlen." }
+if (-not $env:WEB_EXT_API_KEY -or -not $env:WEB_EXT_API_SECRET) { throw "AMO-Schluessel fehlen." }
 
 # Plausibilitaetspruefung, bevor hochgeladen wird. Der Secret-Wert selbst wird
 # nie ausgegeben.
 $keyOk = $env:WEB_EXT_API_KEY -match '^user:\d+:\d+$'
 $secretOk = $env:WEB_EXT_API_SECRET -match '^[0-9a-fA-F]{64}$'
-Write-Host ("   API-Key: {0} (Länge {1})" -f $env:WEB_EXT_API_KEY, $env:WEB_EXT_API_KEY.Length) -ForegroundColor Gray
-Write-Host ("   Secret:  Länge {0}, 64 Hex-Zeichen: {1}" -f $env:WEB_EXT_API_SECRET.Length, $(if ($secretOk) { "ja" } else { "NEIN" })) -ForegroundColor Gray
+Write-Host ("   API-Key: {0} (Laenge {1})" -f $env:WEB_EXT_API_KEY, $env:WEB_EXT_API_KEY.Length) -ForegroundColor Gray
+Write-Host ("   Secret:  Laenge {0}, 64 Hex-Zeichen: {1}" -f $env:WEB_EXT_API_SECRET.Length, $(if ($secretOk) { "ja" } else { "NEIN" })) -ForegroundColor Gray
 if (-not $keyOk -or -not $secretOk) {
   Write-Host ""
-  Write-Host "Die Zugangsdaten sehen nicht nach einem AMO-Schlüsselpaar aus:" -ForegroundColor Yellow
+  Write-Host "Die Zugangsdaten sehen nicht nach einem AMO-Schluesselpaar aus:" -ForegroundColor Yellow
   if (-not $keyOk) { Write-Host "  - API-Key muss die Form user:<Zahl>:<Zahl> haben (JWT issuer, nicht der API-Key alter Seiten)." -ForegroundColor Yellow }
-  if (-not $secretOk) { Write-Host "  - Secret muss aus genau 64 Hex-Zeichen bestehen. Wurde es vollständig eingefügt?" -ForegroundColor Yellow }
-  Write-Host "  Schlüssel neu erzeugen: https://addons.mozilla.org/developers/addon/api/key/" -ForegroundColor Yellow
-  Write-Host "  Im verdeckten Prompt mit Rechtsklick einfügen - Strg+V funktioniert dort unter PowerShell 5.1 nicht." -ForegroundColor Yellow
+  if (-not $secretOk) { Write-Host "  - Secret muss aus genau 64 Hex-Zeichen bestehen. Wurde es vollstaendig eingefuegt?" -ForegroundColor Yellow }
+  Write-Host "  Schluessel neu erzeugen: https://addons.mozilla.org/developers/addon/api/key/" -ForegroundColor Yellow
+  Write-Host "  Im verdeckten Prompt mit Rechtsklick einfuegen - Strg+V funktioniert dort unter PowerShell 5.1 nicht." -ForegroundColor Yellow
   Write-Host ""
   $go = Read-Host "Trotzdem hochladen? (j/n)"
   if ($go -notmatch '^(j|ja|y|yes)$') { exit 1 }
@@ -90,8 +90,8 @@ try {
 }
 if ($signCode -ne 0) {
   Write-Host ""
-  Write-Host "Hinweis: 'Unauthorized' / 'Error decoding signature' heißt fast immer, dass" -ForegroundColor Yellow
-  Write-Host "API-Key und Secret nicht zusammengehören oder das Secret unvollständig ist." -ForegroundColor Yellow
+  Write-Host "Hinweis: 'Unauthorized' / 'Error decoding signature' heisst fast immer, dass" -ForegroundColor Yellow
+  Write-Host "API-Key und Secret nicht zusammengehoeren oder das Secret unvollstaendig ist." -ForegroundColor Yellow
   Write-Host "Beide neu erzeugen: https://addons.mozilla.org/developers/addon/api/key/" -ForegroundColor Yellow
   throw "web-ext sign fehlgeschlagen (Code $signCode)"
 }

@@ -31,7 +31,8 @@ $archive = [System.IO.Compression.ZipFile]::Open($dest, [System.IO.Compression.Z
 try {
   $prefix = $src.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
   $count = 0
-  Get-ChildItem -Path $src -Recurse -File | Sort-Object FullName | ForEach-Object {
+  # Versteckte Dateien (z. B. .amo-upload-uuid von web-ext sign) bleiben draussen.
+  Get-ChildItem -Path $src -Recurse -File | Where-Object { -not $_.Name.StartsWith('.') } | Sort-Object FullName | ForEach-Object {
     $rel = $_.FullName.Substring($prefix.Length).Replace('\', '/')
     $entry = $archive.CreateEntry($rel, [System.IO.Compression.CompressionLevel]::Optimal)
     $stream = $entry.Open()
