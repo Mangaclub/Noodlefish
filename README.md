@@ -88,10 +88,10 @@ see [DEVELOPMENT.md](DEVELOPMENT.md).
 ## Using Noodlefish
 
 **Chat:** open any YouTube live stream. Translated messages appear right under the original with a blue
-bar. In the chat header there are two small pill switches, **AN** = on / **AUS** = off:
+bar. In the chat header there are two small pill switches, **ON** = on / **OFF** = off:
 
-* **🌐 AN/AUS** – translates incoming chat messages (off: messages are shown only in the original).
-* **⇄ AN/AUS** – translates your own messages before sending (off: your text is sent unchanged).
+* **🌐 ON/OFF** – translates incoming chat messages (off: messages are shown only in the original).
+* **⇄ ON/OFF** – translates your own messages before sending (off: your text is sent unchanged).
 
 Hover a switch to see a tooltip. The toolbar popup has the same switches plus live subtitles.
 
