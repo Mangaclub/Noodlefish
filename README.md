@@ -15,6 +15,14 @@ Download: [Releases](../../releases) · Report a problem: [Issues](../../issues)
 
 ---
 
+## In action
+
+![Noodlefish in action](assets/in-action-screenshot.png)
+
+🎬 [Watch the demo video](https://raw.githubusercontent.com/Mangaclub/Noodlefish/main/assets/in-action-video.mp4)
+
+---
+
 ## What it does
 
 | | |
