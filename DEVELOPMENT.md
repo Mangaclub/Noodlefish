@@ -116,8 +116,7 @@ powershell -ExecutionPolicy Bypass -File make-icons.ps1        # -> extension/ic
 ```
 
 `build-extension.ps1` writes a ZIP with `/` as path separator (Firefox cannot resolve backslashes in
-`jar:`), validates that all manifest references are present and skips dotfiles (so the
-`.amo-upload-uuid` left by `web-ext sign` never ends up in a release archive).
+`jar:`), validates that all manifest references are present and skips dotfiles.
 
 `make-icons.ps1` cuts the mark above the wordmark out of `logo.png` (1254 px, white background),
 turns the white background into alpha, puts the mark on a transparent square and renders
@@ -136,7 +135,7 @@ or unknown keys in HTML/JS.
 
 ---
 
-## Loading and signing
+## Loading
 
 ### Temporary (any Firefox ≥ 140)
 
@@ -147,30 +146,14 @@ or unknown keys in HTML/JS.
 `about:config` → `xpinstall.signatures.required` = `false` → `about:addons` → gear icon →
 **Install Add-on From File…** → `web-ext-artifacts/noodlefish-<version>.zip`.
 
-### Signing with AMO (`sign-extension.cmd` / `sign-extension.ps1`)
+### Add-on metadata
 
-1. Create an AMO account and generate API credentials at
-   <https://addons.mozilla.org/developers/addon/api/key/> (JWT issuer `user:<digits>:<digits>`,
-   JWT secret: 64 hex characters, shown once).
-2. Run `sign-extension.cmd` (builds the ZIP, calls `web-ext sign` and renames the result to
-   `web-ext-artifacts/noodlefish-<version>.xpi`). The script asks for key and secret with a hidden
-   prompt (paste via right-click – Ctrl+V does not work in PowerShell 5.1 secure prompts), trims
-   quotes/whitespace, validates the formats and aborts on mismatches. Alternatively set
-   `WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET` beforehand.
-3. Channels: `unlisted` (default) signs immediately and the XPI installs in every Firefox via
-   `about:addons` → gear icon → **Install Add-on From File**; `-Channel listed` submits for the
-   public AMO listing (review required).
+`extension/manifest.json` carries `browser_specific_settings.gecko.id`
+(`yt-live-translate@local`), `strict_min_version: 140.0` (needed for `data_collection_permissions`)
+and `data_collection_permissions.required = ["none"]`.
 
-Notes:
-
-* `extension/manifest.json` carries `browser_specific_settings.gecko.id`
-  (`yt-live-translate@local`), `strict_min_version: 140.0` (needed for `data_collection_permissions`)
-  and `data_collection_permissions.required = ["none"]`.
-* `web-ext` writes `extension/.amo-upload-uuid` (upload state) during signing; it is gitignored.
-* Upload the unsigned ZIP to AMO for a new submission (a signed XPI triggers the "already signed"
-  warning and gets re-signed).
-* Release artifacts are attached to GitHub releases: `noodlefish-<version>.zip` (unsigned) and
-  `noodlefish-<version>.xpi` (signed), with SHA-256 checksums in the release notes.
+Release artifacts are attached to GitHub releases (`noodlefish-<version>.zip` and the signed
+`noodlefish-<version>.xpi`), with SHA-256 checksums in the release notes.
 
 ---
 
@@ -416,7 +399,6 @@ install-models.ps1/.cmd   one-click installer (environments, packages, models)
 setup.ps1/.cmd            analysis + selection menu, writes ytlt.config.json
 start.ps1/.cmd            quick start (checks installation, starts servers, -Stop stops them)
 build-extension.ps1       builds the installable ZIP into web-ext-artifacts/
-sign-extension.ps1/.cmd   signs the extension at addons.mozilla.org (web-ext sign)
 ```
 
 ### Extending interface languages
