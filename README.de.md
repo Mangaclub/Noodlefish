@@ -127,26 +127,42 @@ Standardwerkzeuge auf. `start.ps1` prüft zuerst, ob Umgebungen und Modelle da s
 auf den Installer. Modelle im Ordner `%USERPROFILE%\models` werden bevorzugt; fehlen sie dort, greift
 der Hugging-Face-Cache bzw. das Repo.
 
-### 2.1 Erweiterung laden (Entwicklermodus)
+### 2.1 Erweiterung laden
 
-1. Firefox ≥ 128 öffnen, `about:debugging#/runtime/this-firefox` aufrufen.
+**Entwicklermodus (temporär, jeder Firefox ≥ 140):**
+
+1. `about:debugging#/runtime/this-firefox` aufrufen.
 2. **Temporäre Erweiterung laden …** → `extension/manifest.json` auswählen.
-3. Alternativ dauerhaft paketieren:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File build-extension.ps1   # -> web-ext-artifacts/noodlefish-<version>.zip
-   npx web-ext sign --source-dir extension                       # benötigt AMO-Zugangsdaten
-   ```
-   Das ZIP lässt sich in der Developer Edition auch unsigniert dauerhaft installieren
-   (`xpinstall.signatures.required=false`): `about:addons` → Zahnrad → **Add-on aus Datei installieren**.
-   Wichtig: Die Einträge brauchen `/` als Pfadtrenner (`ui/popup.html`). `Compress-Archive` schreibt
-   Backslashes – Firefox findet die eigenen Dateien dann nicht („kann die Datei … nicht finden“).
-4. Icons: `extension/icons/icon-*.png` werden aus `logo.png` erzeugt –
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File make-icons.ps1   # 16, 32, 48, 96, 128 px, transparenter Hintergrund
-   ```
-   Das Skript schneidet die Bildmarke ohne Wortmarke aus, macht den weißen Hintergrund transparent
-   (sonst erscheint das Logo in dunklen Themes als weißes Kästchen) und skaliert auf die Icon-Größen.
-5. Nach dem Laden: Symbol in der Toolbar → **Einstellungen** öffnen.
+
+**Release-ZIP in Firefox Developer Edition (dauerhaft, unsigniert):**
+
+1. `about:config` → `xpinstall.signatures.required` auf `false` setzen.
+2. `about:addons` → Zahnrad → **Add-on aus Datei installieren** → `web-ext-artifacts/noodlefish-<version>.zip`
+   (bzw. die `noodlefish-<version>.zip` aus dem GitHub-Release) wählen.
+3. Dialog bestätigen – die Developer Edition behält die Erweiterung über Neustarts hinweg.
+
+Wichtig beim Bauen des ZIP: Die Einträge brauchen `/` als Pfadtrenner (`ui/popup.html`).
+`Compress-Archive` schreibt Backslashes – Firefox findet die eigenen Dateien dann nicht („kann die
+Datei … nicht finden“). `build-extension.ps1` macht es richtig.
+
+**Zertifizieren für normales Firefox (AMO):**
+
+1. Konto auf addons.mozilla.org anlegen und API-Schlüssel holen:
+   <https://addons.mozilla.org/developers/addon/api/key/>.
+2. `sign-extension.cmd` ausführen (oder vorher `WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET` setzen).
+   Standardkanal ist `unlisted`: Mozilla signiert sofort, die XPI lässt sich in jedem Firefox
+   installieren (`about:addons` → Zahnrad → **Add-on aus Datei installieren**).
+   `-Channel listed` reicht stattdessen für die öffentliche AMO-Seite ein (Review nötig).
+3. Ergebnis: `web-ext-artifacts/noodlefish-<version>.xpi` – lässt sich wie das ZIP an ein Release hängen.
+
+Icons: `extension/icons/icon-*.png` werden aus `logo.png` erzeugt –
+```powershell
+powershell -ExecutionPolicy Bypass -File make-icons.ps1   # 16, 32, 48, 96, 128 px, transparenter Hintergrund
+```
+Das Skript schneidet die Bildmarke ohne Wortmarke aus, macht den weißen Hintergrund transparent
+(sonst erscheint das Logo in dunklen Themes als weißes Kästchen) und skaliert auf die Icon-Größen.
+
+Nach dem Laden: Symbol in der Toolbar → **Einstellungen** öffnen.
 
 ### 2.2 Lokales Übersetzungsmodell bereitstellen
 
@@ -609,6 +625,8 @@ setup.cmd                 Doppelklick-Wrapper dafür
 start.ps1                 Schnellstart (prüft Installation, startet Server, -Stop beendet sie)
 start.cmd                 Doppelklick-Wrapper dafür
 build-extension.ps1       baut das installierbare ZIP nach web-ext-artifacts/
+sign-extension.ps1        signiert die Erweiterung bei addons.mozilla.org (web-ext sign)
+sign-extension.cmd        Doppelklick-Wrapper dafür
 ```
 
 ### Oberflächensprachen erweitern

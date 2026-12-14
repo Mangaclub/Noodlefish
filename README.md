@@ -129,26 +129,42 @@ tools. `start.ps1` first checks whether environments and models are present, and
 the installer. Models in `%USERPROFILE%\models` are preferred; if they are missing there, the
 Hugging Face cache or the repo is used.
 
-### 2.1 Loading the extension (developer mode)
+### 2.1 Loading the extension
 
-1. Open Firefox ≥ 128, go to `about:debugging#/runtime/this-firefox`.
+**Developer mode (temporary, any Firefox ≥ 140):**
+
+1. Open `about:debugging#/runtime/this-firefox`.
 2. **Load Temporary Add-on…** → select `extension/manifest.json`.
-3. Or package it permanently:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File build-extension.ps1   # -> web-ext-artifacts/noodlefish-<version>.zip
-   npx web-ext sign --source-dir extension                       # needs AMO credentials
-   ```
-   In Developer Edition the ZIP can also be installed permanently unsigned
-   (`xpinstall.signatures.required=false`): `about:addons` → gear icon → **Install Add-on From File**.
-   Important: entries need `/` as path separator (`ui/popup.html`). `Compress-Archive` writes
-   backslashes – Firefox then cannot find its own files ("could not find file …").
-4. Icons: `extension/icons/icon-*.png` are generated from `logo.png` –
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File make-icons.ps1   # 16, 32, 48, 96, 128 px, transparent background
-   ```
-   The script cuts out the mark without the wordmark, turns the white background transparent
-   (otherwise the logo appears as a white box in dark themes) and scales it to the icon sizes.
-5. After loading: toolbar icon → **Settings**.
+
+**Release ZIP in Firefox Developer Edition (permanent, unsigned):**
+
+1. `about:config` → set `xpinstall.signatures.required` to `false`.
+2. `about:addons` → gear icon → **Install Add-on From File…** → pick `web-ext-artifacts/noodlefish-<version>.zip`
+   (or the `noodlefish-<version>.zip` attached to the GitHub release).
+3. Confirm the dialog – Developer Edition keeps the extension across restarts.
+
+Note when building the ZIP: entries need `/` as path separator (`ui/popup.html`). `Compress-Archive`
+writes backslashes – Firefox then cannot find its own files ("could not find file …").
+`build-extension.ps1` handles this.
+
+**Signing for regular Firefox (AMO):**
+
+1. Create an account on addons.mozilla.org and get API credentials at
+   <https://addons.mozilla.org/developers/addon/api/key/>.
+2. Run `sign-extension.cmd` (or set `WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET` beforehand).
+   Default channel is `unlisted`: Mozilla signs right away and the XPI installs in every Firefox via
+   `about:addons` → gear icon → **Install Add-on From File**. `-Channel listed` submits to the public
+   AMO listing instead (review required).
+3. Result: `web-ext-artifacts/noodlefish-<version>.xpi` – can be attached to a release like the ZIP.
+
+Icons: `extension/icons/icon-*.png` are generated from `logo.png` –
+```powershell
+powershell -ExecutionPolicy Bypass -File make-icons.ps1   # 16, 32, 48, 96, 128 px, transparent background
+```
+The script cuts out the mark without the wordmark, turns the white background transparent
+(otherwise the logo appears as a white box in dark themes) and scales it to the icon sizes.
+
+After loading: toolbar icon → **Settings**.
 
 ### 2.2 Providing a local translation model
 
@@ -611,6 +627,8 @@ setup.cmd                 double-click wrapper for it
 start.ps1                 quick start (checks installation, starts servers, -Stop stops them)
 start.cmd                 double-click wrapper for it
 build-extension.ps1       builds the installable ZIP into web-ext-artifacts/
+sign-extension.ps1        signs the extension at addons.mozilla.org (web-ext sign)
+sign-extension.cmd        double-click wrapper for it
 ```
 
 ### Extending interface languages

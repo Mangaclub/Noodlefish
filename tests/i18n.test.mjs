@@ -129,7 +129,30 @@ test('apply() setzt Text, HTML, title und placeholder', () => {
     const el = {
       attributes: { ...attrs },
       textContent: '',
-      innerHTML: '',
+      _children: [],
+      get firstChild() {
+        return this._children[0] || null;
+      },
+      get innerHTML() {
+        return this._children
+          .map((child) =>
+            typeof child === 'string'
+              ? child
+              : child.tagName === 'code'
+                ? '<code>' + child.textContent + '</code>'
+                : child.textContent
+          )
+          .join('');
+      },
+      appendChild(node) {
+        this._children.push(node);
+        return node;
+      },
+      removeChild(node) {
+        const index = this._children.indexOf(node);
+        if (index >= 0) this._children.splice(index, 1);
+        return node;
+      },
       getAttribute: (name) => (name in el.attributes ? el.attributes[name] : null),
       setAttribute: (name, value) => {
         el.attributes[name] = value;
@@ -146,7 +169,9 @@ test('apply() setzt Text, HTML, title und placeholder', () => {
 
   const documentStub = {
     documentElement: { lang: '', dir: '' },
-    querySelectorAll: () => nodes
+    querySelectorAll: () => nodes,
+    createElement: (tag) => ({ tagName: tag.toLowerCase(), textContent: '' }),
+    createTextNode: (value) => value
   };
 
   const i18n = loadI18n(documentStub);
@@ -155,8 +180,30 @@ test('apply() setzt Text, HTML, title und placeholder', () => {
 
   assert.equal(text.textContent, 'Speichern');
   assert.match(html.innerHTML, /<code>/, 'HTML-Hinweise behalten ihre Auszeichnung');
+  assert.match(html.innerHTML, /127\.0\.0\.1:11434/, 'Hinweistext bleibt erhalten');
   assert.equal(title.attributes.title, 'Chat-Übersetzung ausschalten');
   assert.equal(placeholder.attributes.placeholder, 'nur bei OpenAI-kompatiblen Servern mit Auth');
   assert.equal(documentStub.documentElement.lang, 'de');
   assert.equal(documentStub.documentElement.dir, 'ltr');
+});
+
+test('apply() ohne DOM-Unterstützung setzt den Hinweis als reinen Text', () => {
+  const el = {
+    attributes: { 'data-i18n-html': 'hint.baseUrl' },
+    textContent: '',
+    getAttribute: (name) => (name in el.attributes ? el.attributes[name] : null),
+    setAttribute: () => {},
+    appendChild: () => {}
+  };
+  const documentStub = {
+    documentElement: { lang: '', dir: '' },
+    querySelectorAll: () => [el]
+  };
+
+  const i18n = loadI18n(documentStub);
+  i18n.setLocale('de');
+  i18n.apply();
+
+  assert.match(el.textContent, /127\.0\.0\.1:11434/);
+  assert.doesNotMatch(el.textContent, /<code>/);
 });

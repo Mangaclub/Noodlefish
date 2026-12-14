@@ -1685,6 +1685,29 @@
     return current;
   }
 
+  /** Setzt einen Hinweistext mit <code>-Auszeichnung als DOM-Knoten.
+   *  Kein innerHTML: der AMO-Linter wertet dynamische Zuweisungen als unsicher. */
+  function setHint(el, markup) {
+    var text = String(markup == null ? '' : markup);
+    var doc = root.document;
+    if (!doc || !el || typeof doc.createElement !== 'function' || typeof el.appendChild !== 'function') {
+      el.textContent = text.replace(/<[^>]*>/g, '');
+      return;
+    }
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var pattern = /<code>([\s\S]*?)<\/code>/gi;
+    var last = 0;
+    var match;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match.index > last) el.appendChild(doc.createTextNode(text.slice(last, match.index)));
+      var code = doc.createElement('code');
+      code.textContent = match[1];
+      el.appendChild(code);
+      last = match.index + match[0].length;
+    }
+    if (last < text.length) el.appendChild(doc.createTextNode(text.slice(last)));
+  }
+
   /** Setzt Texte/Attribute für alle Elemente mit data-i18n* im übergebenen Bereich. */
   function apply(scope) {
     var doc = root.document;
@@ -1697,7 +1720,7 @@
       var key = el.getAttribute('data-i18n');
       if (key) el.textContent = t(key);
       var htmlKey = el.getAttribute('data-i18n-html');
-      if (htmlKey) el.innerHTML = t(htmlKey);
+      if (htmlKey) setHint(el, t(htmlKey));
       var titleKey = el.getAttribute('data-i18n-title');
       if (titleKey) el.setAttribute('title', t(titleKey));
       var placeholderKey = el.getAttribute('data-i18n-placeholder');
