@@ -11,6 +11,37 @@ ohne Telemetrie. Zusätzlich werden eigene Nachrichten vor dem Senden automatisc
 Streams zurückübersetzt, und optional läuft eine **Echtzeit-Untertitelung** des Stream-Audios über einen
 lokalen Speech-to-Text-Server.
 
+---
+
+## Schnellstart für absolute Anfänger (Windows)
+
+1. **Python 3.11 oder 3.12** von [python.org](https://www.python.org/downloads/) installieren – beim
+   Setup den Haken bei *Add python.exe to PATH* setzen.
+2. Dieses Projekt herunterladen: grüner Knopf **Code** → **Download ZIP**, dann entpacken, z. B. nach
+   `C:\Noodlefish`.
+3. **`install-models.cmd`** doppelklicken → **1** (Standard) drücken → warten. Das lädt rund 16 GB
+   herunter und kann etwas dauern.
+4. **`setup.cmd`** doppelklicken → **1** drücken, um die Server zu starten. Die zwei Serverfenster offen
+   lassen.
+5. Erweiterung installieren: auf der Seite des [neuesten Releases](../../releases/latest)
+   `noodlefish-<version>.xpi` herunterladen → in Firefox `about:addons` öffnen → Zahnrad ⚙ →
+   **Add-on aus Datei installieren** → XPI wählen. (Die Firefox Developer Edition kann auch das
+   unsignierte ZIP installieren, siehe 2.1.)
+6. YouTube-Livestream öffnen und **F5** drücken. Noodlefish-Symbol in der Toolbar → **Einstellungen**:
+   - **Schnittstelle**: `NMT-Server (NLLB)` – die Basis-URL wird automatisch zu
+     `http://127.0.0.1:8766` → **Verbindung testen**.
+   - **Sprache im Stream**: z. B. Japanisch · **Zielsprache für mich**: Deutsch.
+   - **Live-Untertitel**: Haken bei **Untertitel aktivieren** (Server bleibt `http://127.0.0.1:8765`).
+   - **Speichern** klicken.
+7. Fertig. Ab dem nächsten Mal reicht ein Doppelklick auf **`start.cmd`**.
+
+Besseres Chat-Deutsch (Slang, Lachen)? [Ollama](https://ollama.com) installieren, `ollama pull gemma3:4b`
+ausführen, in den Einstellungen **Schnittstelle: Ollama** und Modell `gemma3:4b` wählen – dort gibt es
+auch den Übersetzungsstil (Natürlich / Neutral / Strikt / Kalt).
+
+Die Doppelklick-Dateien sind für Windows. Auf Linux/macOS laufen die Python-Server wie in 2.2/2.3
+beschrieben.
+
 ```
 ┌──────────────── Firefox ────────────────┐        ┌───────────── lokaler Rechner ────────────┐
 │ content/youtube.js (alle Frames)        │        │                                          │

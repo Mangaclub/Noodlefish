@@ -11,6 +11,33 @@ API keys, no telemetry. Your own messages are also translated back into the stre
 sending, and optionally **real-time subtitles** of the stream audio run through a local
 speech-to-text server.
 
+---
+
+## Quick start for absolute beginners (Windows)
+
+1. Install **Python 3.11 or 3.12** from [python.org](https://www.python.org/downloads/) – tick
+   *Add python.exe to PATH* during setup.
+2. Download this project: green **Code** button → **Download ZIP**, then unzip it, e.g. to `C:\Noodlefish`.
+3. Double-click **`install-models.cmd`** → press **1** (standard set) → wait. This downloads about 16 GB
+   and may take a while.
+4. Double-click **`setup.cmd`** → press **1** to start the servers. Leave the two server windows open.
+5. Install the extension: on the [latest release](../../releases/latest) page download
+   `noodlefish-<version>.xpi` → open `about:addons` in Firefox → gear icon ⚙ → **Install Add-on From
+   File…** → select the XPI. (Firefox Developer Edition can also install the unsigned ZIP, see 2.1.)
+6. Open a YouTube live stream and press **F5**. Click the Noodlefish icon in the toolbar → **Settings**:
+   - **Interface**: `NMT server (NLLB)` – the base URL fills in `http://127.0.0.1:8766` automatically →
+     **Test connection**.
+   - **Language in the stream**: e.g. Japanese · **Target language for me**: German.
+   - **Live subtitles**: tick **Enable subtitles** (server stays at `http://127.0.0.1:8765`).
+   - Click **Save**.
+7. Done. Next time just double-click **`start.cmd`**.
+
+Want nicer chat translations (slang, laughter)? Install [Ollama](https://ollama.com), run
+`ollama pull gemma3:4b`, then in Settings choose **Interface: Ollama** and model `gemma3:4b` – there you
+also find the translation style (natural / neutral / strict / cold).
+
+The double-click files are for Windows. On Linux/macOS the Python servers run as described in 2.2/2.3.
+
 ```
 ┌─────────────── Firefox ───────────────┐        ┌─────────────── your PC ───────────────┐
 │ content/youtube.js (all frames)       │  HTTP  │ llama.cpp / Ollama / LM Studio        │
