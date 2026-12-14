@@ -113,6 +113,15 @@ function normalizeStyle(value) {
   return ['natural', 'neutral', 'strict', 'cold'].includes(value) ? value : 'natural';
 }
 
+/** Der NMT-Server kennt keinen Stil - Auswahl dort ausgrauen. */
+function syncStyleField() {
+  const isNmt = normalizeProvider($('provider').value) === 'nmt';
+  const select = $('translationStyle');
+  if (select) select.disabled = isNmt;
+  const field = $('translationStyleField');
+  if (field) field.classList.toggle('is-disabled', isNmt);
+}
+
 function fillForm(settings) {
   current = Object.assign({}, FALLBACK, settings);
   $('provider').value = normalizeProvider(current.provider);
@@ -122,6 +131,7 @@ function fillForm(settings) {
   $('keepAlive').value = current.keepAlive || '30m';
   $('timeoutMs').value = Number(current.timeoutMs) || 20000;
   $('translationStyle').value = normalizeStyle(current.translationStyle);
+  syncStyleField();
 
   fillUiLanguageSelect(current.uiLanguage || 'auto');
 
@@ -411,6 +421,7 @@ async function init() {
     if ($('provider').value === 'nmt') {
       setStatus(t('status.nmtHint'), 'busy');
     }
+    syncStyleField();
   });
 
   $('sttFontSize').addEventListener('input', () => {

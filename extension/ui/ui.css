@@ -139,6 +139,14 @@ input[type="range"] {
   accent-color: var(--accent);
 }
 
+.field.is-disabled {
+  opacity: 0.5;
+}
+
+.field.is-disabled select {
+  cursor: not-allowed;
+}
+
 .row {
   display: flex;
   gap: 10px;
