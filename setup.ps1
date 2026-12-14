@@ -338,6 +338,7 @@ $current = @{
   language    = if ($Language) { $Language } elseif ($config.language) { $config.language } else { "" }
   mtModel     = if ($MtModel) { $MtModel } elseif ($config.mtModel) { $config.mtModel } else { "" }
   modelsDir   = if ($ModelsDir) { $ModelsDir } elseif ($config.modelsDir) { $config.modelsDir } else { $ModelsDir }
+  useNmt      = if ($config.ContainsKey("useNmt")) { [bool]$config.useNmt } else { $true }
   partialMs   = if ($config.partialMs) { [int]$config.partialMs } else { 700 }
   silenceMs   = if ($config.silenceMs) { [int]$config.silenceMs } else { 500 }
   nemotronSpeakers = if ($config.nemotronSpeakers) { [bool]$config.nemotronSpeakers } else { $false }
@@ -364,6 +365,7 @@ if ($Quick) {
     )
     if ($current.mtModel) { $startArgs += @("-MtModel", $current.mtModel) }
     if ($current.nemotronSpeakers) { $startArgs += "-NemotronSpeakers" }
+    if (-not $current.useNmt) { $startArgs += "-NoTranslate" }
     & powershell @startArgs
   }
   exit 0
@@ -371,9 +373,10 @@ if ($Quick) {
 
 function Show-Summary {
   $model = if ($current.mtModel) { $current.mtModel } else { "nllb-200-3.3B" }
+  $textLine = if ($current.useNmt) { "NMT-Server - $model" } else { "Ollama / eigener Server (NMT-Server startet nicht)" }
   Write-Host ""
   Write-Host ("   Geraet: {0}   Backend: {1}   Sprache: {2}" -f $current.device, $current.sttBackend, ($(if ($current.language) { $current.language } else { "auto" }))) -ForegroundColor Green
-  Write-Host ("   Text-Modell: {0}" -f $model) -ForegroundColor Green
+  Write-Host ("   Text-Uebersetzung: {0}" -f $textLine) -ForegroundColor Green
 }
 
 function Read-Answer([string]$prompt, [string]$fallback = "") {
@@ -402,9 +405,10 @@ while ($running) {
   Write-Host "   [3] STT-Backend aendern  (qwen3-asr / whisper / nemotron)"
   Write-Host "   [4] Gesprochene Sprache  (z.B. ja, ko, zh-CN, en)"
   Write-Host "   [5] Text-Modell aendern  (NLLB-200-Groesse oder eigenes Repo)"
-  Write-Host "   [6] Modelle / PyTorch installieren oder reparieren"
-  Write-Host "   [7] Server beenden"
-  Write-Host "   [8] Analyse neu laden"
+  Write-Host "   [6] Text-Uebersetzung    (NMT-Server / Ollama & eigener Server)"
+  Write-Host "   [7] Modelle / PyTorch installieren oder reparieren"
+  Write-Host "   [8] Server beenden"
+  Write-Host "   [9] Analyse neu laden"
   Write-Host "   [0] Beenden"
 
   $choice = Read-Answer "Auswahl" "1"
@@ -420,6 +424,7 @@ while ($running) {
       if ($current.language) { $arguments += @("-Language", $current.language) }
       if ($current.mtModel) { $arguments += @("-MtModel", $current.mtModel) }
       if ($current.nemotronSpeakers) { $arguments += "-NemotronSpeakers" }
+      if (-not $current.useNmt) { $arguments += "-NoTranslate" }
       & powershell @arguments
       $running = $false
     }
@@ -492,6 +497,20 @@ while ($running) {
     }
     "6" {
       Write-Host ""
+      Write-Host "   Womit soll der Chat-Text uebersetzt werden?"
+      Write-Host "   [1] NMT-Server (NLLB) - laeuft lokal, wird beim Start mitgestartet (Standard)"
+      Write-Host "   [2] Ollama / llama.cpp / LM Studio - eigener Server, NMT-Server bleibt aus"
+      $pick = Read-Answer "Uebersetzung" "1"
+      $current.useNmt = ($pick -ne "2")
+      if ($current.useNmt) {
+        Write-Note "NMT-Server wird beim Start gestartet." "Green"
+      } else {
+        Write-Note "NMT-Server wird beim Start NICHT gestartet. In der Erweiterung: Einstellungen -> Schnittstelle -> Ollama (oder OpenAI-kompatibel)." "Green"
+      }
+      Save-Config $current
+    }
+    "7" {
+      Write-Host ""
       Write-Host "   PyTorch-Index:"
       Write-Host "   [1] automatisch (NVIDIA -> CUDA, sonst CPU)"
       Write-Host "   [2] CPU erzwingen"
@@ -524,10 +543,10 @@ while ($running) {
       Update-Analysis
       Write-Note "Analyse aktualisiert." "Green"
     }
-    "7" {
+    "8" {
       & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "start.ps1") -Stop
     }
-    "8" {
+    "9" {
       Update-Analysis
       Show-Analysis $analysis $recommendation
     }

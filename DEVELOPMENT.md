@@ -72,9 +72,14 @@ Interactive menu (Enter = standard):
 
 Prints hardware (CPU, RAM, GPUs with VRAM from `nvidia-smi`), ROCm driver, PyTorch per venv, local
 models and ports; gives a recommendation and lets you change device (`auto`/`cuda`/`cpu`), STT
-backend, spoken language and text model, install models/PyTorch (index automatic/CPU/ROCm/AMD
-nightly), stop servers. Choices are stored in `ytlt.config.json` (gitignored) and read by
-`start.cmd`; explicit CLI parameters win.
+backend, spoken language, text model, translation mode (NMT server vs. Ollama/own server), install
+models/PyTorch (index automatic/CPU/ROCm/AMD nightly), stop servers. Choices are stored in
+`ytlt.config.json` (gitignored) and read by `start.cmd`; explicit CLI parameters win.
+
+Translation mode: `[6]` sets `useNmt` in the config. `false` means "I use Ollama / llama.cpp /
+LM Studio" – `start.cmd` and menu `[1]` then pass `-NoTranslate`, so the NMT server (and its VRAM
+usage) is skipped entirely; only the STT server starts. `start.cmd -NoTranslate` still works as a
+manual override, and `-NoTranslate:$false` forces the NMT server back on.
 
 `setup.ps1 -Analyze` prints only the analysis, `-Quick` adopts the recommendation without asking.
 

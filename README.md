@@ -55,7 +55,9 @@ No programming knowledge needed – seven small steps, a few minutes plus the do
 
 Want nicer chat translations (slang, laughter)? Install [Ollama](https://ollama.com), run
 `ollama pull gemma3:4b`, then in Settings choose **Interface: Ollama** and model `gemma3:4b` – there you
-also find the translation style (natural / neutral / strict / cold).
+also find the translation style (natural / neutral / strict / cold). Tip: in `setup.cmd` under
+**[6] Text translation** choose *Ollama / own server* – then the NMT server is not started at all and
+frees its VRAM.
 
 The double-click files are for Windows. On Linux/macOS the two Python servers can be started manually –
 see [DEVELOPMENT.md](DEVELOPMENT.md).

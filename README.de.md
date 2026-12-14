@@ -56,7 +56,9 @@ Kein Vorwissen nötig – sieben kleine Schritte, ein paar Minuten plus der Down
 
 Besseres Chat-Deutsch (Slang, Lachen)? [Ollama](https://ollama.com) installieren, `ollama pull gemma3:4b`
 ausführen, in den Einstellungen **Schnittstelle: Ollama** und Modell `gemma3:4b` wählen – dort gibt es
-auch den Übersetzungsstil (Natürlich / Neutral / Strikt / Kalt).
+auch den Übersetzungsstil (Natürlich / Neutral / Strikt / Kalt). Tipp: in `setup.cmd` unter
+**[6] Text-Übersetzung** *Ollama / eigener Server* wählen – dann startet der NMT-Server gar nicht mehr
+mit und der VRAM bleibt frei.
 
 Die Doppelklick-Dateien sind für Windows. Auf Linux/macOS lassen sich die beiden Python-Server von Hand
 starten – siehe [DEVELOPMENT.md](DEVELOPMENT.md).

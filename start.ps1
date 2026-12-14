@@ -44,6 +44,7 @@ if (Test-Path $ConfigPath) {
     if (-not $PSBoundParameters.ContainsKey("PartialMs") -and $stored.partialMs) { $PartialMs = [int]$stored.partialMs }
     if (-not $PSBoundParameters.ContainsKey("SilenceMs") -and $stored.silenceMs) { $SilenceMs = [int]$stored.silenceMs }
     if (-not $PSBoundParameters.ContainsKey("NemotronSpeakers") -and $stored.nemotronSpeakers) { $NemotronSpeakers = [switch]$true }
+    if (-not $PSBoundParameters.ContainsKey("NoTranslate") -and $stored.useNmt -eq $false) { $NoTranslate = [switch]$true }
     $configSource = Split-Path -Leaf $ConfigPath
   } catch {
     $configSource = (Split-Path -Leaf $ConfigPath) + " (nicht lesbar)"
@@ -123,8 +124,8 @@ if ($problems.Count -gt 0) {
 # --- Server starten --------------------------------------------------------
 
 Write-Step "Server starten"
-Write-Host "   Uebersetzung: $(if ($NoTranslate) { 'aus' } else { 'NMT-Server auf Port 8766' })"
-Write-Host "   Text-Modell:  $mtName"
+Write-Host "   Uebersetzung: $(if ($NoTranslate) { 'aus (Ollama / eigener Server)' } else { 'NMT-Server auf Port 8766' })"
+if (-not $NoTranslate) { Write-Host "   Text-Modell:  $mtName" }
 Write-Host "   Untertitel:   $(if ($NoSubs) { 'aus' } else { "STT-Server auf Port 8765 (Backend: $SttBackend)" })"
 Write-Host "   Geraet:       $Device (auto = CUDA oder ROCm, sonst CPU)"
 Write-Host "   Modelle:      $ModelsDir"
