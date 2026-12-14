@@ -89,8 +89,12 @@ starten – siehe [DEVELOPMENT.md](DEVELOPMENT.md).
 ## Bedienung
 
 **Chat:** Öffne einen beliebigen YouTube-Livestream. Übersetzte Nachrichten erscheinen mit einem blauen
-Balken direkt unter dem Original. Die zwei kleinen Pill-Schalter in der Chat-Kopfzeile schalten die
-Übersetzung mit einem Klick an und aus (das Popup in der Toolbar macht dasselbe).
+Balken direkt unter dem Original. In der Chat-Kopfzeile sitzen zwei kleine Pill-Schalter, **AN** = ein / **AUS** = aus:
+
+* **🌐 AN/AUS** – übersetzt eingehende Chat-Nachrichten (aus: Nachrichten erscheinen nur im Original).
+* **⇄ AN/AUS** – übersetzt deine eigenen Nachrichten vor dem Senden (aus: dein Text wird unverändert gesendet).
+
+Fahr mit der Maus über einen Schalter, um den Tooltip zu sehen. Im Popup der Toolbar gibt es dieselben Schalter plus Live-Untertitel.
 
 **Nachrichten schreiben:** Tippe in deiner Sprache ins Chat-Feld und drücke **Enter**. Noodlefish
 übersetzt deinen Text in die Sprache des Streams und setzt ihn in den Chat. Ist *Nach der Übersetzung
