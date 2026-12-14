@@ -1,3 +1,4 @@
+
 <p align="center">
   <img src="logo.png" width="200" alt="Noodlefish">
 </p>
@@ -15,11 +16,14 @@ Download: [Releases](../../releases) · Report a problem: [Issues](../../issues)
 
 ---
 
+[InternetShortcut]
+
+
 ## In action
 
 ![Noodlefish in action](assets/in-action-screenshot.png)
 
-🎬 [Watch the demo video](https://raw.githubusercontent.com/Mangaclub/Noodlefish/main/assets/in-action-video.mp4)
+<video src="https://github.com/user-attachments/assets/d5b6ece1-0f78-46ef-948b-f8599f2992e8" controls width="720"></video>
 
 ---
 
