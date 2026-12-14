@@ -52,6 +52,10 @@ Technical properties:
 
 ## 2. Installation
 
+Ready-made builds are on the [Releases](../../releases) page: `noodlefish-<version>.xpi` (signed by
+Mozilla, installs in any Firefox 140+) and `noodlefish-<version>.zip` (unsigned, for Firefox Developer
+Edition).
+
 ### 2.0 Quick start (one-click installer + starter)
 
 Two double-clicks are enough for normal operation – Python 3.11/3.12 must be installed
