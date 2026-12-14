@@ -247,7 +247,8 @@ async function ensureHostPermission(url) {
   if (!origin || isLoopback(url)) return true;
   try {
     const pattern = origin + '/*';
-    if (await browser.permissions.contains({ origins: [pattern] })) return true;
+    // request() muss direkt im Klick-Kontext laufen; ein await davor (etwa ein
+    // contains()-Check) laesst Firefox den Nutzer-Kontext verlieren.
     return await browser.permissions.request({ origins: [pattern] });
   } catch (err) {
     return false;
@@ -317,6 +318,15 @@ async function onSave() {
 
 async function onTest() {
   const next = readForm();
+  if (!next.baseUrl) {
+    setStatus(t('status.missingBaseUrl'), 'err');
+    return;
+  }
+  const allowed = await ensureHostPermission(next.baseUrl);
+  if (!allowed) {
+    setStatus(t('status.permissionDenied', [originOf(next.baseUrl)]), 'err');
+    return;
+  }
   await browser.storage.local.set({ settings: next });
   current = next;
 
@@ -342,6 +352,11 @@ async function onTest() {
 
 async function onLoadModels() {
   const next = readForm();
+  const allowed = await ensureHostPermission(next.baseUrl);
+  if (!allowed) {
+    setStatus(t('status.permissionDenied', [originOf(next.baseUrl)]), 'err');
+    return;
+  }
   await browser.storage.local.set({ settings: next });
   current = next;
 
