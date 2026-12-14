@@ -19,7 +19,9 @@ Download: [Releases](../../releases) · Problem melden: [Issues](../../issues)
 
 ![Noodlefish in Aktion](assets/in-action-screenshot.png)
 
-🎬 [Demo-Video ansehen](https://raw.githubusercontent.com/Mangaclub/Noodlefish/main/assets/in-action-video.mp4)
+<video src="https://github.com/user-attachments/assets/d5b6ece1-0f78-46ef-948b-f8599f2992e8" controls width="820"></video>
+
+🎬 [Demo-Video in neuem Tab öffnen](https://github.com/user-attachments/assets/d5b6ece1-0f78-46ef-948b-f8599f2992e8)
 
 ---
 
