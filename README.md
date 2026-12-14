@@ -20,6 +20,7 @@ No cloud, no account, no API key, nothing uploaded.
 | 🎨 **Speakers coloured** | If the speech model recognises voices, every speaker gets their own colour and number - colours 1-6 are yours to pick. |
 | 🪟 **Your own window** | The subtitle window can be dragged and resized anywhere, with a reading history that fades instead of vanishing. |
 | 🌍 **9 interface languages** | German, English, Spanish, French, Portuguese, Russian, Japanese, Korean, Chinese. |
+| 🎚️ **Tone you choose** | Natural keeps slang and laughter, neutral stays matter-of-fact, strict and cold translate literally. |
 | 🎛️ **Whatever model you have** | Local NLLB server, llama.cpp, LM Studio, vLLM or Ollama. |
 
 ---

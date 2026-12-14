@@ -1492,7 +1492,13 @@
       'label.speakerColors': 'Sprecherfarben',
       'hint.speakerColors': 'Nur Modelle, die Sprecher-Tags liefern (z. B. Nemotron 3.5 Transcribe). Farben gelten für Sprecher 1–6.',
       'button.resetColors': 'Farben zurücksetzen',
-      'status.colorsReset': 'Sprecherfarben zurückgesetzt'
+      'status.colorsReset': 'Sprecherfarben zurückgesetzt',
+      'label.translationStyle': 'Übersetzungsstil',
+      'hint.translationStyle': 'Natürlich erhält Slang und Lachen, neutral bleibt sachlich, strikt und kalt übersetzen wörtlich. Gilt nur für LLM-Modelle, der NMT-Server ignoriert die Einstellung.',
+      'option.styleNatural': 'Natürlich (Standard)',
+      'option.styleNeutral': 'Neutral',
+      'option.styleStrict': 'Strikt (wörtlich)',
+      'option.styleCold': 'Kalt (emotionslos)'
     },
     en: {
       'app.title': 'Noodlefish',
@@ -1500,7 +1506,13 @@
       'label.speakerColors': 'Speaker colours',
       'hint.speakerColors': 'Only models that emit speaker tags (e.g. Nemotron 3.5 Transcribe). Colours apply to speakers 1–6.',
       'button.resetColors': 'Reset colours',
-      'status.colorsReset': 'Speaker colours reset'
+      'status.colorsReset': 'Speaker colours reset',
+      'label.translationStyle': 'Translation style',
+      'hint.translationStyle': 'Natural keeps slang and laughter, neutral stays matter-of-fact, strict and cold translate literally. LLM models only, the NMT server ignores this.',
+      'option.styleNatural': 'Natural (default)',
+      'option.styleNeutral': 'Neutral',
+      'option.styleStrict': 'Strict (literal)',
+      'option.styleCold': 'Cold (emotionless)'
     },
     es: {
       'app.title': 'Noodlefish',
@@ -1508,7 +1520,13 @@
       'label.speakerColors': 'Colores de hablantes',
       'hint.speakerColors': 'Solo modelos que emiten etiquetas de hablante (p. ej. Nemotron 3.5 Transcribe). Los colores se aplican a los hablantes 1–6.',
       'button.resetColors': 'Restablecer colores',
-      'status.colorsReset': 'Colores de hablantes restablecidos'
+      'status.colorsReset': 'Colores de hablantes restablecidos',
+      'label.translationStyle': 'Estilo de traducción',
+      'hint.translationStyle': 'Natural conserva la jerga y las risas, neutro se mantiene objetivo, estricto y frío traducen literalmente. Solo modelos LLM, el servidor NMT ignora esto.',
+      'option.styleNatural': 'Natural (predeterminado)',
+      'option.styleNeutral': 'Neutral',
+      'option.styleStrict': 'Estricto (literal)',
+      'option.styleCold': 'Frío (sin emoción)'
     },
     fr: {
       'app.title': 'Noodlefish',
@@ -1516,7 +1534,13 @@
       'label.speakerColors': 'Couleurs des intervenants',
       'hint.speakerColors': 'Uniquement les modèles qui produisent des étiquettes d’intervenant (p. ex. Nemotron 3.5 Transcribe). Les couleurs s’appliquent aux intervenants 1–6.',
       'button.resetColors': 'Réinitialiser les couleurs',
-      'status.colorsReset': 'Couleurs réinitialisées'
+      'status.colorsReset': 'Couleurs réinitialisées',
+      'label.translationStyle': 'Style de traduction',
+      'hint.translationStyle': 'Naturel garde l’argot et les rires, neutre reste factuel, strict et froid traduisent littéralement. Modèles LLM uniquement, le serveur NMT ignore ce réglage.',
+      'option.styleNatural': 'Naturel (par défaut)',
+      'option.styleNeutral': 'Neutre',
+      'option.styleStrict': 'Strict (littéral)',
+      'option.styleCold': 'Froid (sans émotion)'
     },
     'pt-BR': {
       'app.title': 'Noodlefish',
@@ -1524,7 +1548,13 @@
       'label.speakerColors': 'Cores dos falantes',
       'hint.speakerColors': 'Apenas modelos que emitem etiquetas de falante (ex.: Nemotron 3.5 Transcribe). As cores valem para os falantes 1–6.',
       'button.resetColors': 'Restaurar cores',
-      'status.colorsReset': 'Cores dos falantes restauradas'
+      'status.colorsReset': 'Cores dos falantes restauradas',
+      'label.translationStyle': 'Estilo de tradução',
+      'hint.translationStyle': 'Natural mantém gírias e risadas, neutro fica objetivo, estrito e frio traduzem literalmente. Somente modelos LLM, o servidor NMT ignora isso.',
+      'option.styleNatural': 'Natural (padrão)',
+      'option.styleNeutral': 'Neutro',
+      'option.styleStrict': 'Estrito (literal)',
+      'option.styleCold': 'Frio (sem emoção)'
     },
     ru: {
       'app.title': 'Noodlefish',
@@ -1532,7 +1562,13 @@
       'label.speakerColors': 'Цвета говорящих',
       'hint.speakerColors': 'Только модели с метками говорящих (например, Nemotron 3.5 Transcribe). Цвета применяются к говорящим 1–6.',
       'button.resetColors': 'Сбросить цвета',
-      'status.colorsReset': 'Цвета говорящих сброшены'
+      'status.colorsReset': 'Цвета говорящих сброшены',
+      'label.translationStyle': 'Стиль перевода',
+      'hint.translationStyle': '«Естественный» сохраняет сленг и смех, «нейтральный» остаётся деловым, «строгий» и «холодный» переводят буквально. Только для LLM, сервер NMT это игнорирует.',
+      'option.styleNatural': 'Естественный (по умолчанию)',
+      'option.styleNeutral': 'Нейтральный',
+      'option.styleStrict': 'Строгий (дословный)',
+      'option.styleCold': 'Холодный (без эмоций)'
     },
     ja: {
       'app.title': 'Noodlefish',
@@ -1540,7 +1576,13 @@
       'label.speakerColors': '話者の色',
       'hint.speakerColors': '話者タグを出力するモデルのみ対応（例: Nemotron 3.5 Transcribe）。色は話者 1〜6 に適用されます。',
       'button.resetColors': '色をリセット',
-      'status.colorsReset': '話者の色をリセットしました'
+      'status.colorsReset': '話者の色をリセットしました',
+      'label.translationStyle': '翻訳スタイル',
+      'hint.translationStyle': '「自然」はスラングと笑いを保ち、「中立」は事実調、「厳格」と「冷淡」は直訳します。LLM のみ有効で、NMT サーバーは無視します。',
+      'option.styleNatural': '自然（標準）',
+      'option.styleNeutral': '中立',
+      'option.styleStrict': '厳格（直訳）',
+      'option.styleCold': '冷淡（感情なし）'
     },
     ko: {
       'app.title': 'Noodlefish',
@@ -1548,7 +1590,13 @@
       'label.speakerColors': '화자 색상',
       'hint.speakerColors': '화자 태그를 출력하는 모델만 해당됩니다(예: Nemotron 3.5 Transcribe). 색상은 화자 1~6에 적용됩니다.',
       'button.resetColors': '색상 초기화',
-      'status.colorsReset': '화자 색상을 초기화했습니다'
+      'status.colorsReset': '화자 색상을 초기화했습니다',
+      'label.translationStyle': '번역 스타일',
+      'hint.translationStyle': '자연은 속어와 웃음을 유지하고, 중립은 사실적으로, 엄격과 차가움은 직역합니다. LLM 전용이며 NMT 서버는 무시합니다.',
+      'option.styleNatural': '자연스럽게 (기본)',
+      'option.styleNeutral': '중립',
+      'option.styleStrict': '엄격 (직역)',
+      'option.styleCold': '차가움 (감정 없음)'
     },
     'zh-CN': {
       'app.title': 'Noodlefish',
@@ -1556,7 +1604,13 @@
       'label.speakerColors': '说话人颜色',
       'hint.speakerColors': '仅适用于输出说话人标签的模型（例如 Nemotron 3.5 Transcribe）。颜色对应说话人 1–6。',
       'button.resetColors': '重置颜色',
-      'status.colorsReset': '说话人颜色已重置'
+      'status.colorsReset': '说话人颜色已重置',
+      'label.translationStyle': '翻译风格',
+      'hint.translationStyle': '自然保留俚语和笑声，中性保持客观，严格和冷淡为直译。仅适用于 LLM 模型，NMT 服务器会忽略此项。',
+      'option.styleNatural': '自然（默认）',
+      'option.styleNeutral': '中性',
+      'option.styleStrict': '严格（直译）',
+      'option.styleCold': '冷淡（无感情）'
     }
   };
 

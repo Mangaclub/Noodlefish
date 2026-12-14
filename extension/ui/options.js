@@ -10,6 +10,7 @@ const FALLBACK = {
   timeoutMs: 20000,
   concurrency: 2,
   uiLanguage: 'auto',
+  translationStyle: 'natural',
   chatSourceLang: 'auto',
   chatTargetLang: 'de',
   incomingEnabled: true,
@@ -108,6 +109,10 @@ function normalizeProvider(value) {
   return value === 'openai' || value === 'nmt' ? value : 'ollama';
 }
 
+function normalizeStyle(value) {
+  return ['natural', 'neutral', 'strict', 'cold'].includes(value) ? value : 'natural';
+}
+
 function fillForm(settings) {
   current = Object.assign({}, FALLBACK, settings);
   $('provider').value = normalizeProvider(current.provider);
@@ -116,6 +121,7 @@ function fillForm(settings) {
   $('apiKey').value = current.apiKey || '';
   $('keepAlive').value = current.keepAlive || '30m';
   $('timeoutMs').value = Number(current.timeoutMs) || 20000;
+  $('translationStyle').value = normalizeStyle(current.translationStyle);
 
   fillUiLanguageSelect(current.uiLanguage || 'auto');
 
@@ -179,6 +185,7 @@ function readForm() {
   next.apiKey = $('apiKey').value.trim();
   next.keepAlive = $('keepAlive').value.trim() || '30m';
   next.timeoutMs = Math.max(1000, Math.min(120000, Number($('timeoutMs').value) || 20000));
+  next.translationStyle = normalizeStyle($('translationStyle').value);
   next.uiLanguage = $('uiLanguage').value || 'auto';
 
   next.chatSourceLang = $('chatSourceLang').value || 'auto';

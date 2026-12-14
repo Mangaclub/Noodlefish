@@ -543,6 +543,16 @@ Chat-Kopfzeile lässt sich das Umschalten; in den Einstellungen gibt es zusätzl
 4. Ist die Übersetzung fehlgeschlagen oder nimmt das Feld den Text nicht an, steht dein Original
    wieder im Feld und du entscheidest selbst.
 
+**Übersetzungsstil:** In den Einstellungen (Bereich *Lokales Modell*) steht, wie frei das LLM
+formulieren darf – jede Stufe hat einen eigenen Cache, ein Wechsel wirkt sofort:
+
+* **Natürlich** (Standard) – Ton, Höflichkeitsstufe, Slang und Lachen bleiben erhalten („草" → „lol").
+* **Neutral** – sachlich und flüssig, ohne Slang- oder Emotionseinlagen.
+* **Strikt** – wörtlich und so nah wie möglich am Original, auch bei Lachen und Füllwörtern.
+* **Kalt** – wörtlich und emotionslos, wie eine Maschinenübersetzung.
+
+Der Stil gilt nur für LLM-Provider (Ollama, OpenAI-kompatibel); der NMT-Server (NLLB/M2M) ignoriert ihn.
+
 **Untertitel:** Zwei Darstellungen, umschaltbar in den Einstellungen:
 
 * **Schwebendes Fenster** (Standard): eine kleine Bubble mit Kopfzeile. Am Kopf ziehen verschiebt sie,

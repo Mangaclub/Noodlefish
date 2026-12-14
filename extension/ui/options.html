@@ -69,6 +69,17 @@
             <label for="timeoutMs" data-i18n="label.timeout">Timeout per request (ms)</label>
             <input id="timeoutMs" type="number" min="1000" max="120000" step="1000" />
           </div>
+
+          <div class="field">
+            <label for="translationStyle" data-i18n="label.translationStyle">Translation style</label>
+            <select id="translationStyle">
+              <option value="natural" data-i18n="option.styleNatural">Natural (default)</option>
+              <option value="neutral" data-i18n="option.styleNeutral">Neutral</option>
+              <option value="strict" data-i18n="option.styleStrict">Strict (literal)</option>
+              <option value="cold" data-i18n="option.styleCold">Cold (emotionless)</option>
+            </select>
+            <span class="hint" data-i18n="hint.translationStyle">Natural keeps slang and laughter. Strict and cold translate literally. LLM providers only.</span>
+          </div>
         </div>
       </section>
 

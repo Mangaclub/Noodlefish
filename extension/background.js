@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS = {
   timeoutMs: 20000,
   concurrency: 2,
   uiLanguage: 'auto',
+  translationStyle: 'natural',   // 'natural' | 'neutral' | 'strict' | 'cold'
 
   chatSourceLang: 'auto',
   chatTargetLang: 'de',
@@ -73,12 +74,12 @@ browser.storage.onChanged.addListener((changes, area) => {
 const CACHE_MAX = 4000;
 const translationCache = new Map();
 
-function cacheKey(from, to, text) {
-  return from + '\u0000' + to + '\u0000' + text;
+function cacheKey(style, from, to, text) {
+  return style + '\u0000' + from + '\u0000' + to + '\u0000' + text;
 }
 
-function cacheGet(from, to, text) {
-  const key = cacheKey(from, to, text);
+function cacheGet(style, from, to, text) {
+  const key = cacheKey(style, from, to, text);
   if (!translationCache.has(key)) return null;
   const value = translationCache.get(key);
   translationCache.delete(key);
@@ -86,8 +87,8 @@ function cacheGet(from, to, text) {
   return value;
 }
 
-function cachePut(from, to, text, value) {
-  const key = cacheKey(from, to, text);
+function cachePut(style, from, to, text, value) {
+  const key = cacheKey(style, from, to, text);
   translationCache.delete(key);
   translationCache.set(key, value);
   while (translationCache.size > CACHE_MAX) {
@@ -227,27 +228,77 @@ function normalizeSource(text) {
   return String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
 }
 
-function buildPrompt(texts, fromCode, toCode) {
+const TRANSLATION_STYLES = ['natural', 'neutral', 'strict', 'cold'];
+
+function normalizeStyle(value) {
+  const text = String(value == null ? '' : value).trim().toLowerCase();
+  return TRANSLATION_STYLES.includes(text) ? text : 'natural';
+}
+
+/**
+ * Stilregeln (Regeln 3..6 im Prompt).
+ * natural = Ton und Slang erhalten, neutral = sachlich, strict = wörtlich,
+ * cold = wörtlich und emotionslos (Maschinenübersetzung).
+ */
+function styleRules(style) {
+  if (style === 'neutral') {
+    return [
+      'Use a neutral, factual register: clear and faithful, without adding slang, politeness or emotion, and without making the text more formal than the original.',
+      'Translate laughter, filler words and interjections plainly by their meaning (for example "lol", "haha" or "(laughs)") instead of imitating or expanding them.',
+      'Keep kaomoji, emoticons and reaction words such as 8888, o7, gg as they are.',
+      'Do not add explanations, notes, quotes or speaker names.'
+    ];
+  }
+  if (style === 'strict') {
+    return [
+      'Translate literally and completely: stay as close to the original wording and sentence structure as the target language allows. Do not paraphrase, shorten, add or omit anything.',
+      'Translate every word by its literal meaning, including slang, filler words and laughter words (for example w / 草 / 笑 / ㅋㅋ as "laugh", not as "lol" or an emoji).',
+      'Keep kaomoji, emoticons and reaction words such as 8888, o7, gg unchanged.',
+      'Do not add explanations, notes, quotes or speaker names; do not soften, censor or comment on the content.'
+    ];
+  }
+  if (style === 'cold') {
+    return [
+      'Translate word by word in a cold, purely factual tone: no emotion, no embellishment, no added politeness, no paraphrase, nothing added or left out.',
+      'Slang, filler words and laughter are rendered by their plain literal meaning (for example "laugh"), never as "lol", slang or emoji of your own choosing.',
+      'Do not add exclamation marks, intensifiers or punctuation that is not in the original; keep kaomoji and emoticons exactly as they are.',
+      'Do not add explanations, notes, quotes or speaker names.'
+    ];
+  }
+  return [
+    'Keep the voice of the original: same register, same level of politeness, same amount of slang, swearing, caps and punctuation. Never make a casual line formal or a rude line polite.',
+    'Laughter stays laughter: w / ww / www / 草 / 笑 / ㅋㅋ / 555 become the natural laugh of the target language (lol, haha, 😂, ...) - never a literal translation and never an explanation.',
+    'Keep kaomoji, emoticons and reaction words such as 8888, o7, gg as they are.',
+    'Do not add explanations, notes, quotes or speaker names; do not soften, censor or comment on the content.'
+  ];
+}
+
+function buildPrompt(texts, fromCode, toCode, style) {
   const toName = ytltLangNameEn(toCode) || String(toCode || 'English');
   const fromName = ytltLangNameEn(fromCode);
   const origin = fromName
     ? 'from ' + fromName
     : '(auto-detect the source language of each message)';
 
+  const rules = [
+    'Output exactly ' + texts.length + ' line(s). Each line starts with the same number as the input followed by ") ".',
+    'Translate only the message content. Keep usernames, @mentions, URLs, numbers and emoji unchanged.'
+  ]
+    .concat(styleRules(normalizeStyle(style)))
+    .concat([
+      'Never merge, split or reorder messages.',
+      'If a message is already in ' + toName + ', repeat it unchanged.',
+      'Output only the numbered lines.'
+    ]);
+
   const system = [
     'You translate live chat messages and livestream subtitles.',
     'Translate each numbered message ' + origin + ' into ' + toName + '.',
-    'Rules:',
-    '1. Output exactly ' + texts.length + ' line(s). Each line starts with the same number as the input followed by ") ".',
-    '2. Translate only the message content. Keep usernames, @mentions, URLs, numbers and emoji unchanged.',
-    '3. Keep the voice of the original: same register, same level of politeness, same amount of slang, swearing, caps and punctuation. Never make a casual line formal or a rude line polite.',
-    '4. Laughter stays laughter: w / ww / www / 草 / 笑 / ㅋㅋ / 555 become the natural laugh of the target language (lol, haha, 😂, ...) - never a literal translation and never an explanation.',
-    '5. Keep kaomoji, emoticons and reaction words such as 8888, o7, gg as they are.',
-    '6. Do not add explanations, notes, quotes or speaker names; do not soften, censor or comment on the content.',
-    '7. Never merge, split or reorder messages.',
-    '8. If a message is already in ' + toName + ', repeat it unchanged.',
-    '9. Output only the numbered lines.', ''
-  ].join('\n');
+    'Rules:'
+  ]
+    .concat(rules.map((rule, index) => (index + 1) + '. ' + rule))
+    .concat([''])
+    .join('\n');
 
   const user = texts.map((t, i) => (i + 1) + ') ' + t).join('\n');
   return { system, user };
@@ -279,8 +330,8 @@ function stripSinglePrefix(raw) {
     .trim();
 }
 
-async function requestBatch(texts, from, to) {
-  const prompt = buildPrompt(texts, from, to);
+async function requestBatch(texts, from, to, style) {
+  const prompt = buildPrompt(texts, from, to, style);
   const raw = await withSlot(() =>
     chat(
       [
@@ -295,8 +346,8 @@ async function requestBatch(texts, from, to) {
   return parsed;
 }
 
-async function requestSingle(text, from, to) {
-  const prompt = buildPrompt([text], from, to);
+async function requestSingle(text, from, to, style) {
+  const prompt = buildPrompt([text], from, to, style);
   const raw = await withSlot(() =>
     chat(
       [
@@ -365,6 +416,7 @@ async function nmtTranslate(texts, from, to, settings) {
 
 async function translateTexts(texts, from, to) {
   const settings = await getSettings();
+  const style = normalizeStyle(settings.translationStyle);
   const results = new Array(texts.length).fill(null);
   const failed = [];
   const todo = [];
@@ -375,7 +427,7 @@ async function translateTexts(texts, from, to) {
       results[i] = raw;
       continue;
     }
-    const cached = cacheGet(from, to, raw);
+    const cached = cacheGet(style, from, to, raw);
     if (cached != null) {
       results[i] = cached;
       continue;
@@ -424,7 +476,7 @@ async function translateTexts(texts, from, to) {
 
       let parsed = null;
       try {
-        parsed = await requestBatch(sources, from, to);
+        parsed = await requestBatch(sources, from, to, style);
       } catch (err) {
         lastError = err && err.message ? err.message : String(err);
       }
@@ -439,7 +491,7 @@ async function translateTexts(texts, from, to) {
       const singles = await Promise.all(
         indices.map(async (i, k) => {
           try {
-            return await requestSingle(sources[k], from, to);
+            return await requestSingle(sources[k], from, to, style);
           } catch (err) {
             lastError = err && err.message ? err.message : String(err);
             return null;
@@ -461,7 +513,7 @@ async function translateTexts(texts, from, to) {
     }
     const value = results[i];
     if (typeof value === 'string' && value.trim()) {
-      cachePut(from, to, texts[i], value);
+      cachePut(style, from, to, texts[i], value);
     } else {
       failed.push(i);
       results[i] = texts[i];
