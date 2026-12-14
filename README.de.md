@@ -4,7 +4,7 @@
 
 # 🐟 Noodlefish – YouTube Live-Chat Übersetzer (lokal)
 
-> 🇬🇧 English overview: [README.md](README.md)
+> 🇬🇧 English: [README.md](README.md)
 
 **Noodlefish** ist eine Firefox-Erweiterung, die YouTube-Live-Chats **vollständig lokal** übersetzt – ohne Cloud, ohne API-Keys,
 ohne Telemetrie. Zusätzlich werden eigene Nachrichten vor dem Senden automatisch in die Sprache des
@@ -584,7 +584,7 @@ extension/
   styles/chat.css        Stile für Übersetzungen, Pill, Badge, Untertitel
   ui/options.html|js     Einstellungen inkl. Verbindungstest, Modellliste, Oberflächensprache
   ui/popup.html|js       Schnellzugriff
-  icons/icon.svg
+  icons/icon-*.png       aus logo.png erzeugt (make-icons.ps1)
 server/
   stt_server.py          STT-Hub: VAD, Segmentierung, Job-Queue, HTTP- und WS-Transport
   mt_server.py           NMT-Server (NLLB-200) mit /translate und /health
@@ -600,6 +600,8 @@ server/
   requirements-qwen3-asr.txt
   requirements-mt.txt
 tests/                    Node-Tests der Erweiterung (STT-Brücke, Verlauf, Rendering, Sprachen)
+logo.png                  Logo-Vorlage (Icon-Erzeugung)
+make-icons.ps1            erzeugt extension/icons/icon-*.png aus logo.png
 install-models.ps1        Ein-Klick-Installer (Umgebungen, Pakete, Modelle)
 install-models.cmd        Doppelklick-Wrapper dafür
 setup.ps1                 Analyse + Auswahlmenü, schreibt ytlt.config.json
