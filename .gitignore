@@ -19,6 +19,3 @@ venv/
 
 # Lokale Konfiguration (von setup.cmd erzeugt, maschinenspezifisch)
 ytlt.config.json
-
-# Rust-Build
-studio/target/

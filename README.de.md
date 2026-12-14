@@ -53,29 +53,7 @@ Technische Eigenschaften:
 
 ## 2. Installation
 
-### 2.0 Noodlefish Studio (grafische Oberfläche)
-
-`studio.cmd` (Windows) bzw. `./studio.sh` (Linux/macOS) bauen beim ersten Start eine kleine
-Rust-Anwendung und öffnen sie danach direkt – eine Oberfläche für alles, was die Skripte unten tun:
-
-| Bereich | Funktion |
-| --- | --- |
-| **System** | Python, GPU/VRAM, PyTorch je venv, vorhandene Modelle, belegte Ports, laufende Modelle (aus `/health`) |
-| **Modelle laden** | Voreinstellungen (Standard / Sparsam / CPU-Set), freies Text- und Sprachmodell, Installation mit Live-Log |
-| **Server** | Gerät, Untertitel-Backend, Sprache, Start/Stop beider Server |
-
-Technisch: reines Rust (eframe/egui), keine Webview, keine PowerShell. Die App startet die
-Python-Server des Projekts und ruft `server/download_models.py` auf – PyTorch und die Modelle bleiben
-also unverändert Python-Sache. Einstellungen landen in derselben `ytlt.config.json`, die auch
-`start.cmd` liest.
-
-```powershell
-cargo run --manifest-path studio\Cargo.toml            # Entwicklungsstart
-cargo build --release --manifest-path studio\Cargo.toml # Binary: studio\target\release\
-studio\target\release\noodlefish-studio.exe --check     # Systemcheck ohne Fenster
-```
-
-### 2.0b Schnellstart über die Skripte
+### 2.0 Schnellstart (Ein-Klick-Installer + Starter)
 
 Für den normalen Betrieb reichen zwei Doppelklicks – Python 3.11/3.12 muss installiert sein
 (Haken bei *Add python.exe to PATH*):
